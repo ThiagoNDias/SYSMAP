@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/x-icon" href="controle-chamados.ico">
+    <title>Agendamento de Férias</title>
+    <style>
+        /* Variáveis de Cores (Mesma identidade visual do Controle de Chamados) */
+        :root {
+            --bg-color: #f4f4f4;
+            --panel-bg: #fff;
+            --text-color: #333;
+            --text-muted: #555;
+            --border-color: #ccc;
+            --border-light: #eee;
+            --input-bg: #fff;
+            --claro-red: #da291c;
+            --claro-red-dark: #b81f15;
+            --danger-color: #dc3545;
+            --edit-color: #0056b3;
+            --excel-color: #107c41;
+            --teams-color: #464eb8;
+            --bug-color: #6c757d;
+            --import-color: #fd7e14;
+            --template-color: #17a2b8;
+            --verde-claro: #28a745;
+            --feriado-bg: rgba(253, 126, 20, 0.14);
+            --feriado-text: #d96200;
+            --hoje-bg: rgba(218, 41, 28, 0.08);
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --panel-bg: #1e1e1e;
+            --text-color: #f4f4f4;
+            --text-muted: #aaa;
+            --border-color: #444;
+            --border-light: #333;
+            --input-bg: #2c2c2c;
+            --edit-color: #4da3ff;
+            --excel-color: #21a555;
+            --teams-color: #7b83eb;
+            --bug-color: #adb5bd;
+            --import-color: #ff983f;
+            --template-color: #3bc8dd;
+            --verde-claro: #75c58a;
+            --feriado-bg: rgba(255, 152, 63, 0.16);
+            --feriado-text: #ffb169;
+            --hoje-bg: rgba(218, 41, 28, 0.18);
+        }
+
+        /* Estilos Gerais */
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-bottom: 80px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Banner LGPD */
+        .banner-lgpd {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--claro-red);
+            color: #fff;
+            text-align: center;
+            padding: 12px 20px;
+            z-index: 4000;
+            box-sizing: border-box;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .banner-lgpd p {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .btn-fechar-lgpd {
+            background-color: #fff;
+            color: var(--claro-red);
+            border: none;
+            padding: 6px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        /* Tela de Login / Acesso Negado */
+        #telaLogin, #telaAcessoNegado {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #telaAcessoNegado { display: none; }
+
+        .login-box {
+            background: var(--panel-bg);
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            text-align: center;
+            border-top: 5px solid var(--claro-red);
+            max-width: 420px;
+        }
+
+        .btn-google {
+            background-color: #4285f4;
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-google:hover { background-color: #357ae8; }
+
+        /* NAVBAR PRINCIPAL */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--panel-bg);
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            border-top: 4px solid var(--claro-red);
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .navbar-brand { display: flex; align-items: center; gap: 15px; }
+        .titulo-container { display: flex; align-items: center; gap: 10px; }
+        .navbar-brand h1 { margin: 0; font-size: 22px; color: var(--claro-red); }
+        .navbar-right { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+
+        /* Dropdown Links */
+        .dropdown { position: relative; display: inline-block; }
+        .dropbtn {
+            background-color: transparent;
+            color: var(--text-color);
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .dropbtn:hover { background-color: var(--border-light); }
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background-color: var(--panel-bg);
+            min-width: 190px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            border-radius: 6px;
+            z-index: 5000;
+            border: 1px solid var(--border-light);
+            margin-top: 5px;
+        }
+        .dropdown-content a {
+            color: var(--text-muted);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .dropdown-content a:last-child { border-bottom: none; }
+        .dropdown-content a:hover { background-color: var(--border-light); color: var(--claro-red); }
+        .dropdown:hover .dropdown-content { display: block; }
+
+        .user-info-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-left: 2px solid var(--border-light);
+            padding-left: 20px;
+        }
+        .user-info { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+        .user-avatar { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--claro-red); }
+        .btn-logout {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn-logout:hover { background: var(--border-light); }
+
+        /* Abas de Navegação */
+        .seletor-modulos {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-modulo {
+            background-color: var(--panel-bg);
+            color: var(--text-muted);
+            border: 2px solid var(--border-light);
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-modulo.ativo {
+            background-color: var(--claro-red);
+            color: #fff;
+            border-color: var(--claro-red);
+        }
+
+        .badge-contador {
+            background-color: var(--import-color);
+            color: #fff;
+            border-radius: 12px;
+            padding: 2px 8px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        /* Painéis e Formulários */
+        .painel {
+            background: var(--panel-bg);
+            padding: 25px;
+            border-radius: 8px;
+            border-top: 4px solid var(--claro-red);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+            transition: background-color 0.3s;
+        }
+
+        .painel.azul { border-top-color: var(--edit-color); }
+
+        h2 {
+            color: var(--claro-red);
+            border-bottom: 2px solid var(--border-light);
+            padding-bottom: 10px;
+            margin-top: 0;
+            font-size: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .linha-formulario {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .campo {
+            flex: 1;
+            min-width: 210px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-sizing: border-box;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--claro-red);
+        }
+
+        input:disabled, select:disabled { opacity: 0.7; cursor: not-allowed; }
+
+        /* Botões */
+        .grupo-botoes { display: flex; gap: 15px; margin-top: 15px; flex-wrap: wrap; }
+        button { font-family: inherit; }
+
+        button.btn-salvar {
+            background-color: var(--claro-red);
+            color: #fff;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            flex: 1;
+            transition: background-color 0.2s;
+        }
+        button.btn-salvar:hover { background-color: var(--claro-red-dark); }
+        button.btn-salvar:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        button.btn-cancelar {
+            background-color: transparent;
+            color: var(--text-color);
+            border: 2px solid var(--border-color);
+            padding: 11px 22px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            flex: 1;
+        }
+        button.btn-cancelar:hover { background-color: var(--border-light); }
+
+        .btn-pequeno {
+            padding: 6px 12px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .btn-pequeno:hover { background: var(--border-light); }
+        .btn-aprovar { border-color: var(--verde-claro); color: var(--verde-claro); }
+        .btn-aprovar:hover { background: var(--verde-claro); color: #fff; }
+        .btn-recusar { border-color: var(--danger-color); color: var(--danger-color); }
+        .btn-recusar:hover { background: var(--danger-color); color: #fff; }
+
+        /* Cards de Resumo do Colaborador */
+        .cards-resumo {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card-stat {
+            background: var(--bg-color);
+            border: 1px solid var(--border-light);
+            border-left: 4px solid var(--claro-red);
+            border-radius: 6px;
+            padding: 15px;
+        }
+
+        .card-stat .titulo { font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: bold; }
+        .card-stat .valor { font-size: 22px; font-weight: bold; margin-top: 6px; color: var(--text-color); }
+        .card-stat .sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+        /* Calendário */
+        .calendario-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .calendario-nav {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .calendario-nav h3 {
+            margin: 0;
+            min-width: 190px;
+            text-align: center;
+            font-size: 18px;
+            text-transform: capitalize;
+        }
+
+        .calendario-legenda {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .legenda-item { display: flex; align-items: center; gap: 6px; }
+        .legenda-cor { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+        .calendario-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--border-color);
+            gap: 1px;
+        }
+
+        .cal-dia-semana {
+            background-color: var(--claro-red);
+            color: #fff;
+            text-align: center;
+            padding: 10px 5px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .cal-celula {
+            background-color: var(--panel-bg);
+            min-height: 105px;
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            cursor: pointer;
+            transition: background-color 0.15s;
+            position: relative;
+        }
+
+        .cal-celula:hover { background-color: var(--border-light); }
+        .cal-celula.outro-mes { opacity: 0.4; }
+        .cal-celula.fim-de-semana { background-color: rgba(128, 128, 128, 0.06); }
+        .cal-celula.eh-hoje { background-color: var(--hoje-bg); box-shadow: inset 0 0 0 2px var(--claro-red); }
+        .cal-celula.eh-feriado { background-color: var(--feriado-bg); }
+        .cal-celula.selecionado { box-shadow: inset 0 0 0 2px var(--edit-color); }
+
+        .cal-numero {
+            font-weight: bold;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tag-feriado {
+            font-size: 10px;
+            color: var(--feriado-text);
+            font-weight: bold;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+            background: rgba(253, 126, 20, 0.15);
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+
+        .evento-ferias {
+            font-size: 11px;
+            padding: 2px 5px;
+            border-radius: 3px;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-weight: 600;
+        }
+
+        .evento-aprovado { background-color: var(--excel-color); }
+        .evento-pendente { background-color: var(--edit-color); }
+        .evento-conflito { border: 1.5px solid #ffeb3b; background-color: var(--claro-red); }
+
+        /* Alertas e Regras no Formulário */
+        .caixa-regras {
+            background: var(--bg-color);
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            padding: 14px;
+            margin-bottom: 16px;
+            font-size: 13px;
+        }
+
+        .regra-item { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+        .regra-ok { color: var(--verde-claro); font-weight: 600; }
+        .regra-erro { color: var(--danger-color); font-weight: 600; }
+
+        .alerta-conflito {
+            background-color: rgba(220, 53, 69, 0.12);
+            border: 1px solid var(--danger-color);
+            border-left: 4px solid var(--danger-color);
+            border-radius: 6px;
+            padding: 14px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .checkbox-linha {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 13px;
+            cursor: pointer;
+            color: var(--text-color);
+            margin-top: 10px;
+            font-weight: 600;
+        }
+        .checkbox-linha input { width: auto; margin-top: 2px; cursor: pointer; }
+
+        /* Badges de Status */
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+        .badge-pendente { background: rgba(77, 163, 255, 0.18); color: var(--edit-color); }
+        .badge-aprovado { background: rgba(40, 167, 69, 0.18); color: var(--verde-claro); }
+        .badge-recusado { background: rgba(220, 53, 69, 0.18); color: var(--danger-color); }
+        .badge-conflito { background: var(--danger-color); color: #fff; margin-top: 4px; }
+        .badge-conflito-geral { background: var(--import-color); color: #fff; margin-top: 4px; }
+
+        /* Tabelas */
+        .tabela-container { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: var(--panel-bg);
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+        }
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: middle;
+        }
+        th {
+            background-color: var(--claro-red);
+            color: #fff;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+        .tabela-azul th { background-color: var(--edit-color); }
+        tr:last-child td { border-bottom: none; }
+        .mensagem-vazia { text-align: center; color: var(--text-muted); font-style: italic; padding: 25px; }
+
+        .acoes-container { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+
+        .btn-icone {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-icone:hover { background-color: var(--border-light); transform: scale(1.08); }
+        .icone-editar { color: var(--edit-color); }
+        .icone-excluir { color: var(--danger-color); }
+
+        /* Tags de Cadastros (Equipes / Projetos) */
+        .lista-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .tag-item {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tag-item button {
+            background: none;
+            border: none;
+            color: var(--danger-color);
+            cursor: pointer;
+            font-weight: bold;
+            padding: 0;
+            font-size: 14px;
+        }
+
+        /* Botões Flutuantes */
+        .btn-flutuante {
+            position: fixed;
+            bottom: 25px;
+            z-index: 1000;
+            background-color: var(--panel-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+        .btn-flutuante:hover { transform: translateY(-3px); }
+        #btnTema { left: 25px; }
+        #btnReportBug { right: 25px; border-color: var(--bug-color); color: var(--bug-color); }
+        #btnReportBug:hover { background-color: var(--bug-color); color: #fff; }
+
+        #loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 5000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        #appContent { display: none; }
+
+        .rodape-versao {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            padding: 20px 0 0 0;
+        }
+
+        @media (max-width: 768px) {
+            .cal-celula { min-height: 75px; padding: 4px; }
+            .cal-dia-semana { font-size: 10px; }
+            .evento-ferias { font-size: 9px; }
+        }
+    </style>
+</head>
+<body class="dark-mode">
+
+    <!-- Banner LGPD -->
+    <div id="bannerLGPD" class="banner-lgpd">
+        <p>
+            <strong>Aviso de Privacidade:</strong> Este sistema utiliza seu nome e e-mail do Google para autenticação, controle de acesso e auditoria de férias, conforme a LGPD.
+            <button id="btnFecharLGPD" class="btn-fechar-lgpd">Entendi</button>
+        </p>
+    </div>
+
+    <div id="loading">Conectando...</div>
+
+    <button id="btnTema" class="btn-flutuante">☀️ Tema</button>
+    <button id="btnReportBug" class="btn-flutuante" onclick="reportarBug()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c0 4.97-3 8-3 8s3 3 3 8"></path><path d="M8 2c0 4.97 3 8 3 8s-3 3-3 8"></path><path d="M20 2v20"></path><path d="M4 2v20"></path><circle cx="12" cy="12" r="4"></circle><line x1="16" y1="12" x2="22" y2="12"></line><line x1="2" y1="12" x2="8" y2="12"></line></svg>
+        Reportar Bug
+    </button>
+
+    <!-- Tela de Login -->
+    <div id="telaLogin">
+        <div class="login-box">
+            <h2 style="justify-content: center; border: none;">Agendamento de Férias</h2>
+            <p style="color: var(--text-muted); font-size: 14px;">Faça login com sua conta Google cadastrada para acessar o sistema.</p>
+            <button id="btnLoginGoogle" class="btn-google">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/><path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/></svg>
+                Entrar com Google
+            </button>
+        </div>
+    </div>
+
+    <!-- Tela de Acesso Negado (E-mail não cadastrado) -->
+    <div id="telaAcessoNegado">
+        <div class="login-box">
+            <h2 style="justify-content: center; border: none; color: var(--danger-color);">Acesso Não Autorizado</h2>
+            <p style="font-size: 14px; color: var(--text-muted);">
+                O e-mail <strong id="emailNegado" style="color: var(--text-color);"></strong> não está cadastrado na base de colaboradores.
+            </p>
+            <p style="font-size: 13px; color: var(--text-muted);">
+                Solicite ao Líder Técnico / Administrador o cadastro do seu e-mail para liberar o acesso.
+            </p>
+            <button id="btnLogoutNegado" class="btn-cancelar" style="margin-top: 15px; width: 100%;">Sair / Trocar Conta</button>
+        </div>
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <div id="appContent">
+
+        <!-- NAVBAR PRINCIPAL -->
+        <div class="navbar">
+            <div class="navbar-brand">
+                <div class="titulo-container">
+                    <h1>📅 Agendamento de Férias</h1>
+                </div>
+            </div>
+            <div class="navbar-right">
+                <div class="dropdown">
+                    <button class="dropbtn">Links úteis ▼</button>
+                    <div class="dropdown-content">
+                        <a href="/controle-chamados.html" target="_blank">Controle de Chamados</a>
+                        <a href="/SYSMAP/escalas/" target="_blank">Escalas (Agendador)</a>
+                        <a href="https://portal.sysmap.com.br/" target="_blank">SSG</a>
+                    </div>
+                </div>
+
+                <div class="user-info-container">
+                    <div class="user-info">
+                        <img id="userAvatar" class="user-avatar" src="" alt="Avatar">
+                        <div>
+                            <div id="userName" style="font-weight: 600;">Usuário</div>
+                            <div id="userRoleBadge" style="font-size: 11px; color: var(--text-muted);"></div>
+                        </div>
+                    </div>
+                    <button id="btnLogout" class="btn-logout">Sair</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABAS DE NAVEGAÇÃO -->
+        <div class="seletor-modulos">
+            <button class="btn-modulo ativo" id="btnAbaCalendario" onclick="alternarAba('calendario')">📅 Calendário & Solicitações</button>
+            <button class="btn-modulo" id="btnAbaAprovacoes" onclick="alternarAba('aprovacoes')" style="display: none;">
+                ✅ Aprovações <span id="badgePendentes" class="badge-contador" style="display: none;">0</span>
+            </button>
+            <button class="btn-modulo" id="btnAbaCadastros" onclick="alternarAba('cadastros')" style="display: none;">👥 Colaboradores, Equipes & Projetos</button>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- ABA 1: CALENDÁRIO & SOLICITAÇÕES           -->
+        <!-- ========================================== -->
+        <div id="abaCalendario">
+
+            <!-- Resumo do Colaborador Logado -->
+            <div class="cards-resumo" id="cardsResumoColaborador"></div>
+
+            <!-- Painel de Solicitação de Férias (Expansível) -->
+            <div class="painel" id="painelSolicitacao" style="display: none;">
+                <h2>
+                    <span>Solicitar Período de Férias</span>
+                    <button type="button" class="btn-pequeno" onclick="fecharFormularioFerias()">✕ Fechar</button>
+                </h2>
+                <form id="formFerias">
+                    <div class="linha-formulario">
+                        <div class="campo">
+                            <label>Colaborador</label>
+                            <input type="text" id="feriasColaboradorNome" disabled>
+                        </div>
+                        <div class="campo">
+                            <label>Equipe / Projeto</label>
+                            <input type="text" id="feriasEquipeProjeto" disabled>
+                        </div>
+                        <div class="campo">
+                            <label for="feriasPeriodoAquisitivo">Período Aquisitivo *</label>
+                            <select id="feriasPeriodoAquisitivo" required></select>
+                        </div>
+                    </div>
+
+                    <div class="linha-formulario">
+                        <div class="campo">
+                            <label for="feriasInicio">Data de Início *</label>
+                            <input type="date" id="feriasInicio" required>
+                        </div>
+                        <div class="campo">
+                            <label for="feriasFim">Data de Término *</label>
+                            <input type="date" id="feriasFim" required>
+                        </div>
+                        <div class="campo">
+                            <label>Quantidade de Dias</label>
+                            <input type="text" id="feriasQtdDias" disabled value="0 dias">
+                        </div>
+                    </div>
+
+                    <div class="linha-formulario">
+                        <div class="campo">
+                            <label for="feriasObservacao">Observação (opcional)</label>
+                            <input type="text" id="feriasObservacao" placeholder="Ex: Viagem programada, alinhamento prévio...">
+                        </div>
+                    </div>
+
+                    <!-- Validação das Regras em Tempo Real -->
+                    <div class="caixa-regras" id="caixaRegras">
+                        <div style="font-weight: bold; margin-bottom: 8px; color: var(--claro-red);">Validação das Regras de Férias</div>
+                        <div id="listaValidacoes">Selecione as datas para validar o período.</div>
+                    </div>
+
+                    <!-- Alerta de Conflito de Sobreposição -->
+                    <div class="alerta-conflito" id="alertaConflito">
+                        <div style="font-weight: bold; color: var(--danger-color); margin-bottom: 6px;">⚠️ Conflito de Férias Detectado!</div>
+                        <div id="textoConflito" style="font-size: 13px;"></div>
+                        <label class="checkbox-linha">
+                            <input type="checkbox" id="chkCienteConflito">
+                            Estou ciente de que há sobreposição com férias de outro(s) analista(s) e de que meu pedido pode ser recusado por esse motivo.
+                        </label>
+                    </div>
+
+                    <div class="grupo-botoes">
+                        <button type="button" class="btn-cancelar" onclick="fecharFormularioFerias()">Cancelar</button>
+                        <button type="submit" id="btnEnviarSolicitacao" class="btn-salvar" disabled>Enviar Solicitação</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Painel do Calendário -->
+            <div class="painel">
+                <div class="calendario-header">
+                    <div class="calendario-nav">
+                        <button type="button" class="btn-pequeno" onclick="mudarMes(-1)">◀ Anterior</button>
+                        <h3 id="tituloMesAno">Mês / Ano</h3>
+                        <button type="button" class="btn-pequeno" onclick="mudarMes(1)">Próximo ▶</button>
+                        <button type="button" class="btn-pequeno" onclick="irParaHoje()">Hoje</button>
+                    </div>
+
+                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <select id="filtroCalEquipe" style="width: auto; padding: 7px 10px; font-size: 13px;">
+                            <option value="">Todas as Equipes</option>
+                        </select>
+                        <select id="filtroCalProjeto" style="width: auto; padding: 7px 10px; font-size: 13px;">
+                            <option value="">Todos os Projetos</option>
+                        </select>
+                        <button type="button" class="btn-salvar" style="flex: none; padding: 9px 18px;" id="btnAbrirSolicitacao" onclick="abrirFormularioFerias()">
+                            ➕ Solicitar Férias
+                        </button>
+                    </div>
+                </div>
+
+                <div class="calendario-legenda">
+                    <span class="legenda-item"><span class="legenda-cor" style="background: var(--excel-color);"></span> Aprovadas</span>
+                    <span class="legenda-item"><span class="legenda-cor" style="background: var(--edit-color);"></span> Pendentes</span>
+                    <span class="legenda-item"><span class="legenda-cor" style="background: var(--claro-red); border: 1px solid #ffeb3b;"></span> Com Conflito</span>
+                    <span class="legenda-item"><span class="legenda-cor" style="background: var(--feriado-bg); border: 1px solid var(--feriado-text);"></span> Feriado Nacional</span>
+                    <span style="color: var(--text-muted); margin-left: auto; font-style: italic;">💡 Dica: clique em um dia no calendário para iniciar uma solicitação.</span>
+                </div>
+
+                <div class="calendario-grid" id="calendarioGrid"></div>
+            </div>
+
+            <!-- Tabela: Minhas Solicitações -->
+            <div class="painel">
+                <h2>Minhas Solicitações de Férias</h2>
+                <div class="tabela-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Período Aquisitivo</th>
+                                <th>Início</th>
+                                <th>Término</th>
+                                <th>Dias</th>
+                                <th>Status</th>
+                                <th>Conflito / Observação</th>
+                                <th style="text-align: center;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyMinhasFerias"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- ABA 2: APROVAÇÕES (ADMIN / APROVADORES)    -->
+        <!-- ========================================== -->
+        <div id="abaAprovacoes" style="display: none;">
+            <div class="painel azul">
+                <h2 style="color: var(--edit-color);">
+                    <span>Painel de Aprovação de Férias</span>
+                    <select id="filtroStatusAprovacao" style="width: auto; padding: 6px 12px; font-size: 13px;">
+                        <option value="pendente" selected>Somente Pendentes</option>
+                        <option value="todos">Todos os Status</option>
+                        <option value="aprovado">Aprovadas</option>
+                        <option value="recusado">Recusadas</option>
+                    </select>
+                </h2>
+                <div class="tabela-container">
+                    <table class="tabela-azul">
+                        <thead>
+                            <tr>
+                                <th>Colaborador</th>
+                                <th>Equipe / Projeto</th>
+                                <th>Per. Aquisitivo</th>
+                                <th>Período (Dias)</th>
+                                <th>Análise de Conflito</th>
+                                <th>Status</th>
+                                <th style="text-align: center;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyAprovacoes"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- ABA 3: CADASTROS (ADMIN)                   -->
+        <!-- ========================================== -->
+        <div id="abaCadastros" style="display: none;">
+
+            <!-- Equipes e Projetos -->
+            <div class="linha-formulario">
+                <div class="painel azul" style="flex: 1; margin-bottom: 0;">
+                    <h2 style="color: var(--edit-color);">Equipes</h2>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="inputNovaEquipe" placeholder="Nome da equipe (Ex: Sustentação Claro)">
+                        <button type="button" class="btn-salvar" style="flex: none; background: var(--edit-color); border-radius: 6px;" onclick="adicionarEquipe()">Adicionar</button>
+                    </div>
+                    <div class="lista-tags" id="listaEquipes"></div>
+                </div>
+
+                <div class="painel azul" style="flex: 1; margin-bottom: 0;">
+                    <h2 style="color: var(--edit-color);">Projetos</h2>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="inputNovoProjeto" placeholder="Nome do projeto (Ex: CPC Claro)">
+                        <button type="button" class="btn-salvar" style="flex: none; background: var(--edit-color); border-radius: 6px;" onclick="adicionarProjeto()">Adicionar</button>
+                    </div>
+                    <div class="lista-tags" id="listaProjetos"></div>
+                </div>
+            </div>
+
+            <!-- Cadastro de Colaboradores -->
+            <div class="painel" style="margin-top: 25px;">
+                <h2 id="tituloFormColab">Cadastrar Colaborador</h2>
+                <form id="formColaborador">
+                    <div class="linha-formulario">
+                        <div class="campo">
+                            <label for="colabNome">Nome Completo *</label>
+                            <input type="text" id="colabNome" required>
+                        </div>
+                        <div class="campo">
+                            <label for="colabEmail">E-mail Google (Acesso Firebase) *</label>
+                            <input type="email" id="colabEmail" placeholder="exemplo@gmail.com" required>
+                        </div>
+                        <div class="campo">
+                            <label for="colabContratacao">Data de Contratação *</label>
+                            <input type="date" id="colabContratacao" required>
+                        </div>
+                    </div>
+                    <div class="linha-formulario">
+                        <div class="campo">
+                            <label for="colabEquipe">Equipe *</label>
+                            <select id="colabEquipe" required></select>
+                        </div>
+                        <div class="campo">
+                            <label for="colabProjeto">Projeto *</label>
+                            <select id="colabProjeto" required></select>
+                        </div>
+                        <div class="campo">
+                            <label for="colabPerfil">Perfil de Acesso *</label>
+                            <select id="colabPerfil" required>
+                                <option value="analista">Analista (Apenas solicita próprias férias)</option>
+                                <option value="admin">Aprovador / Admin</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grupo-botoes">
+                        <button type="button" class="btn-cancelar" id="btnCancelarEdicaoColab" style="display: none;" onclick="cancelarEdicaoColab()">Cancelar Edição</button>
+                        <button type="submit" class="btn-salvar" id="btnSalvarColab">Salvar Colaborador</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tabela de Colaboradores -->
+            <div class="painel">
+                <h2>Colaboradores Cadastrados</h2>
+                <div class="tabela-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>E-mail</th>
+                                <th>Contratação</th>
+                                <th>Equipe</th>
+                                <th>Projeto</th>
+                                <th>Perfil</th>
+                                <th style="text-align: center;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyColaboradores"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="rodape-versao">Agendamento de Férias • v01.00.000</div>
+    </div>
+
+    <script type="module">
+        // -----------------------------------------------------------
+        // CONFIGURAÇÕES INICIAIS
+        // -----------------------------------------------------------
+        const SUPER_USERS = [
+            "thiagofelipend@gmail.com",
+            "valentiminaiara@gmail.com"
+        ];
+        const BUG_REPORT_EMAIL = "thiago.nascimento@sysmap.com.br";
+
+        // LGPD
+        const bannerLGPD = document.getElementById('bannerLGPD');
+        if (!localStorage.getItem('lgpd_aceito')) bannerLGPD.style.display = 'flex';
+        document.getElementById('btnFecharLGPD').addEventListener('click', () => {
+            localStorage.setItem('lgpd_aceito', 'true');
+            bannerLGPD.style.display = 'none';
+        });
+
+        // Tema (Mesma chave de preferência ou dedicada)
+        const btnTema = document.getElementById('btnTema');
+        const temaSalvo = localStorage.getItem('tema_chamados');
+        if (temaSalvo === 'claro') { document.body.classList.remove('dark-mode'); btnTema.textContent = '🌙 Tema'; }
+        else { document.body.classList.add('dark-mode'); btnTema.textContent = '☀️ Tema'; }
+
+        btnTema.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const escuro = document.body.classList.contains('dark-mode');
+            localStorage.setItem('tema_chamados', escuro ? 'escuro' : 'claro');
+            btnTema.textContent = escuro ? '☀️ Tema' : '🌙 Tema';
+        });
+
+        window.reportarBug = () => {
+            window.location.href = `mailto:${BUG_REPORT_EMAIL}?subject=Report de Bug - Agendamento de Férias&body=Descreva o problema:%0D%0A%0D%0A`;
+        };
+
+        // -----------------------------------------------------------
+        // FIREBASE
+        // -----------------------------------------------------------
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, updateDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC3ZVyXVY2YrKAWGCPduipasPsQN-6xHGI",
+            authDomain: "sincronismo-cpc-x-sixbell.firebaseapp.com",
+            projectId: "sincronismo-cpc-x-sixbell",
+            storageBucket: "sincronismo-cpc-x-sixbell.firebasestorage.app",
+            messagingSenderId: "289059675889",
+            appId: "1:289059675889:web:5bd2e0c04f6d2717035350"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
+
+        const colColaboradores = collection(db, "ferias_colaboradores");
+        const colSolicitacoes = collection(db, "ferias_solicitacoes");
+        const colEquipes = collection(db, "ferias_equipes");
+        const colProjetos = collection(db, "ferias_projetos");
+        const colLogs = collection(db, "ferias_logs");
+
+        // Estado Global
+        let usuarioLogado = null;
+        let colaboradorAtual = null;
+        let listaColaboradores = [];
+        let listaSolicitacoes = [];
+        let listaEquipes = [];
+        let listaProjetos = [];
+        let idColabEdicao = null;
+
+        let dataCalendario = new Date();
+        let validacaoAtualOk = false;
+        let conflitoAtual = { temConflito: false, mesmoProjeto: false, detalhes: [] };
+
+        const loading = document.getElementById('loading');
+        const telaLogin = document.getElementById('telaLogin');
+        const telaAcessoNegado = document.getElementById('telaAcessoNegado');
+        const appContent = document.getElementById('appContent');
+
+        // -----------------------------------------------------------
+        // FERIADOS NACIONAIS DO BRASIL (FIXOS + MÓVEIS)
+        // -----------------------------------------------------------
+        function calcularPascoa(ano) {
+            const a = ano % 19;
+            const b = Math.floor(ano / 100);
+            const c = ano % 100;
+            const d = Math.floor(b / 4);
+            const e = b % 4;
+            const f = Math.floor((b + 8) / 25);
+            const g = Math.floor((b - f + 1) / 3);
+            const h = (19 * a + b - d - g + 15) % 30;
+            const i = Math.floor(c / 4);
+            const k = c % 4;
+            const l = (32 + 2 * e + 2 * i - h - k) % 7;
+            const m = Math.floor((a + 11 * h + 22 * l) / 451);
+            const mes = Math.floor((h + l - 7 * m + 114) / 31);
+            const dia = ((h + l - 7 * m + 114) % 31) + 1;
+            return new Date(ano, mes - 1, dia);
+        }
+
+        function formatarISO(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function adicionarDias(dateObj, dias) {
+            const copia = new Date(dateObj.getTime());
+            copia.setDate(copia.getDate() + dias);
+            return copia;
+        }
+
+        function obterFeriadosNacionais(ano) {
+            const pascoa = calcularPascoa(ano);
+            return {
+                [`${ano}-01-01`]: "Confraternização Universal",
+                [formatarISO(adicionarDias(pascoa, -48))]: "Carnaval",
+                [formatarISO(adicionarDias(pascoa, -47))]: "Carnaval",
+                [formatarISO(adicionarDias(pascoa, -2))]: "Sexta-feira Santa",
+                [formatarISO(pascoa)]: "Páscoa",
+                [`${ano}-04-21`]: "Tiradentes",
+                [`${ano}-05-01`]: "Dia do Trabalho",
+                [formatarISO(adicionarDias(pascoa, 60))]: "Corpus Christi",
+                [`${ano}-09-07`]: "Independência do Brasil",
+                [`${ano}-10-12`]: "Nossa Sra. Aparecida",
+                [`${ano}-11-02`]: "Finados",
+                [`${ano}-11-15`]: "Proclamação da República",
+                [`${ano}-11-20`]: "Consciência Negra",
+                [`${ano}-12-25`]: "Natal"
+            };
+        }
+
+        // -----------------------------------------------------------
+        // UTILITÁRIOS DE DATA E PERÍODO AQUISITIVO
+        // -----------------------------------------------------------
+        function formatarBR(iso) {
+            if (!iso) return '-';
+            const [y, m, d] = iso.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function calcularDiasInclusivos(isoInicio, isoFim) {
+            if (!isoInicio || !isoFim) return 0;
+            const d1 = new Date(isoInicio + "T00:00:00");
+            const d2 = new Date(isoFim + "T00:00:00");
+            const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1;
+            return diff;
+        }
+
+        function gerarPeriodosAquisitivos(dataContratacaoISO) {
+            if (!dataContratacaoISO) return [];
+            const [anoC, mesC, diaC] = dataContratacaoISO.split('-').map(Number);
+            const anoAtual = new Date().getFullYear();
+            const periodos = [];
+            // Gera do ano de contratação até 2 anos à frente
+            for (let ano = anoC; ano <= anoAtual + 1; ano++) {
+                const inicio = `${String(diaC).padStart(2,'0')}/${String(mesC).padStart(2,'0')}/${ano}`;
+                const fim = `${String(diaC).padStart(2,'0')}/${String(mesC).padStart(2,'0')}/${ano + 1}`;
+                const limiteConcessivo = `${String(diaC).padStart(2,'0')}/${String(mesC).padStart(2,'0')}/${ano + 2}`;
+                periodos.push({
+                    chave: `${ano}/${ano + 1}`,
+                    label: `${ano}/${ano + 1} (${inicio} a ${fim})`,
+                    limiteConcessivo
+                });
+            }
+            return periodos.reverse();
+        }
+
+        function datasSeSobrepoem(iniA, fimA, iniB, fimB) {
+            return iniA <= fimB && fimA >= iniB;
+        }
+
+        function ehAdmin() {
+            if (!usuarioLogado) return false;
+            const email = usuarioLogado.email.toLowerCase();
+            if (SUPER_USERS.includes(email)) return true;
+            return colaboradorAtual && colaboradorAtual.perfil === 'admin';
+        }
+
+        async function registrarLog(acao, detalhes) {
+            try {
+                await addDoc(colLogs, {
+                    acao,
+                    usuario: usuarioLogado?.email || 'sistema',
+                    dataHora: new Date().toISOString(),
+                    detalhes
+                });
+            } catch (e) { console.error("Erro log:", e); }
+        }
+
+        // -----------------------------------------------------------
+        // AUTENTICAÇÃO E LISTENERS
+        // -----------------------------------------------------------
+        document.getElementById('btnLoginGoogle').addEventListener('click', () => {
+            signInWithPopup(auth, provider).catch(err => alert("Erro no login: " + err.message));
+        });
+        document.getElementById('btnLogout').addEventListener('click', () => signOut(auth));
+        document.getElementById('btnLogoutNegado').addEventListener('click', () => signOut(auth));
+
+        let listenersIniciados = false;
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                usuarioLogado = user;
+                telaLogin.style.display = 'none';
+                loading.style.display = 'flex';
+                document.getElementById('userName').textContent = user.displayName;
+                document.getElementById('userAvatar').src = user.photoURL;
+
+                if (!listenersIniciados) {
+                    iniciarListeners();
+                    listenersIniciados = true;
+                } else {
+                    verificarPermissaoAcesso();
+                }
+            } else {
+                usuarioLogado = null;
+                colaboradorAtual = null;
+                telaLogin.style.display = 'flex';
+                telaAcessoNegado.style.display = 'none';
+                appContent.style.display = 'none';
+                loading.style.display = 'none';
+            }
+        });
+
+        function iniciarListeners() {
+            onSnapshot(colColaboradores, (snap) => {
+                listaColaboradores = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => a.nome.localeCompare(b.nome));
+                verificarPermissaoAcesso();
+                renderizarTudo();
+            }, (err) => {
+                console.error(err);
+                loading.style.display = 'none';
+            });
+
+            onSnapshot(colSolicitacoes, (snap) => {
+                listaSolicitacoes = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => (a.dataInicio || '').localeCompare(b.dataInicio || ''));
+                renderizarTudo();
+            });
+
+            onSnapshot(colEquipes, (snap) => {
+                listaEquipes = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => a.nome.localeCompare(b.nome));
+                atualizarSelectsEquipesProjetos();
+                renderizarTagsEquipesProjetos();
+            });
+
+            onSnapshot(colProjetos, (snap) => {
+                listaProjetos = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => a.nome.localeCompare(b.nome));
+                atualizarSelectsEquipesProjetos();
+                renderizarTagsEquipesProjetos();
+            });
+        }
+
+        function verificarPermissaoAcesso() {
+            if (!usuarioLogado) return;
+            loading.style.display = 'none';
+            const email = usuarioLogado.email.toLowerCase();
+            colaboradorAtual = listaColaboradores.find(c => c.email.toLowerCase() === email) || null;
+            const isSuper = SUPER_USERS.includes(email);
+
+            if (!colaboradorAtual && !isSuper) {
+                appContent.style.display = 'none';
+                telaAcessoNegado.style.display = 'flex';
+                document.getElementById('emailNegado').textContent = usuarioLogado.email;
+                return;
+            }
+
+            telaAcessoNegado.style.display = 'none';
+            appContent.style.display = 'block';
+
+            const admin = ehAdmin();
+            document.getElementById('btnAbaAprovacoes').style.display = admin ? 'flex' : 'none';
+            document.getElementById('btnAbaCadastros').style.display = admin ? 'flex' : 'none';
+            document.getElementById('userRoleBadge').textContent = admin
+                ? (colaboradorAtual ? `Admin • ${colaboradorAtual.projeto}` : 'Administrador')
+                : `${colaboradorAtual.equipe} • ${colaboradorAtual.projeto}`;
+
+            // Só libera o botão de solicitar férias se o usuário tiver cadastro de colaborador (para ter data de contratação/projeto)
+            document.getElementById('btnAbrirSolicitacao').style.display = colaboradorAtual ? 'inline-block' : 'none';
+        }
+
+        function renderizarTudo() {
+            if (!usuarioLogado || appContent.style.display === 'none') return;
+            renderizarCardsResumo();
+            renderizarCalendario();
+            renderizarMinhasFerias();
+            if (ehAdmin()) {
+                renderizarAprovacoes();
+                renderizarTabelaColaboradores();
+            }
+        }
+
+        // -----------------------------------------------------------
+        // NAVEGAÇÃO ENTRE ABAS
+        // -----------------------------------------------------------
+        window.alternarAba = (aba) => {
+            ['calendario', 'aprovacoes', 'cadastros'].forEach(id => {
+                const el = document.getElementById('aba' + id.charAt(0).toUpperCase() + id.slice(1));
+                const btn = document.getElementById('btnAba' + id.charAt(0).toUpperCase() + id.slice(1));
+                if (el) el.style.display = (id === aba) ? 'block' : 'none';
+                if (btn) btn.classList.toggle('ativo', id === aba);
+            });
+        };
+
+        // -----------------------------------------------------------
+        // DETECÇÃO DE CONFLITOS (DINÂMICA)
+        // -----------------------------------------------------------
+        function analisarConflitos(colaboradorId, projeto, dataInicio, dataFim, ignorarSolicitacaoId = null) {
+            const sobreposicoes = listaSolicitacoes.filter(s => {
+                if (s.status === 'recusado') return false;
+                if (ignorarSolicitacaoId && s.id === ignorarSolicitacaoId) return false;
+                if (s.colaboradorId === colaboradorId) return false;
+                return datasSeSobrepoem(dataInicio, dataFim, s.dataInicio, s.dataFim);
+            });
+
+            const detalhes = sobreposicoes.map(s => {
+                const colab = listaColaboradores.find(c => c.id === s.colaboradorId);
+                const projOutro = colab ? colab.projeto : (s.projeto || '');
+                const eqOutro = colab ? colab.equipe : (s.equipe || '');
+                const mesmoProjeto = projeto && projOutro && projeto.toLowerCase() === projOutro.toLowerCase();
+                return {
+                    nome: colab ? colab.nome : s.colaboradorNome,
+                    projeto: projOutro,
+                    equipe: eqOutro,
+                    dataInicio: s.dataInicio,
+                    dataFim: s.dataFim,
+                    status: s.status,
+                    mesmoProjeto
+                };
+            });
+
+            return {
+                temConflito: detalhes.length > 0,
+                mesmoProjeto: detalhes.some(d => d.mesmoProjeto),
+                detalhes
+            };
+        }
+
+        // -----------------------------------------------------------
+        // RESUMO DO COLABORADOR
+        // -----------------------------------------------------------
+        function renderizarCardsResumo() {
+            const container = document.getElementById('cardsResumoColaborador');
+            if (!colaboradorAtual) {
+                container.innerHTML = `<div class="card-stat" style="grid-column: 1 / -1;">
+                    <div class="titulo">Perfil Administrador sem vínculo de colaborador</div>
+                    <div class="sub">Cadastre seu próprio e-mail na aba "Colaboradores" caso também deseje solicitar férias por aqui.</div>
+                </div>`;
+                return;
+            }
+
+            const periodos = gerarPeriodosAquisitivos(colaboradorAtual.dataContratacao);
+            const periodoAtual = periodos[1] || periodos[0]; // Período aquisitivo mais recente vencido ou vigente
+            const minhasNoPeriodo = listaSolicitacoes.filter(s =>
+                s.colaboradorId === colaboradorAtual.id &&
+                s.periodoAquisitivo === periodoAtual.chave &&
+                s.status !== 'recusado'
+            );
+
+            const diasUsados = minhasNoPeriodo.reduce((acc, s) => acc + s.dias, 0);
+            const saldo = Math.max(0, 30 - diasUsados);
+            const qtdPeriodos = minhasNoPeriodo.length;
+
+            container.innerHTML = `
+                <div class="card-stat">
+                    <div class="titulo">Contratação</div>
+                    <div class="valor">${formatarBR(colaboradorAtual.dataContratacao)}</div>
+                    <div class="sub">${colaboradorAtual.equipe} • ${colaboradorAtual.projeto}</div>
+                </div>
+                <div class="card-stat">
+                    <div class="titulo">Período Aquisitivo Ref.</div>
+                    <div class="valor">${periodoAtual.chave}</div>
+                    <div class="sub">Limite concessivo: ${periodoAtual.limiteConcessivo}</div>
+                </div>
+                <div class="card-stat">
+                    <div class="titulo">Saldo Disponível (${periodoAtual.chave})</div>
+                    <div class="valor" style="color: ${saldo > 0 ? 'var(--verde-claro)' : 'var(--text-muted)'};">${saldo} dias</div>
+                    <div class="sub">Utilizados/Agendados: ${diasUsados} de 30 dias</div>
+                </div>
+                <div class="card-stat">
+                    <div class="titulo">Períodos Utilizados</div>
+                    <div class="valor">${qtdPeriodos} / 3</div>
+                    <div class="sub">Mín. 7 dias • Ao menos 1 de 15+ dias</div>
+                </div>
+            `;
+        }
+
+        // -----------------------------------------------------------
+        // CALENDÁRIO COM FERIADOS NACIONAIS
+        // -----------------------------------------------------------
+        window.mudarMes = (delta) => {
+            dataCalendario.setMonth(dataCalendario.getMonth() + delta);
+            renderizarCalendario();
+        };
+
+        window.irParaHoje = () => {
+            dataCalendario = new Date();
+            renderizarCalendario();
+        };
+
+        document.getElementById('filtroCalEquipe').addEventListener('change', renderizarCalendario);
+        document.getElementById('filtroCalProjeto').addEventListener('change', renderizarCalendario);
+
+        function renderizarCalendario() {
+            const grid = document.getElementById('calendarioGrid');
+            const ano = dataCalendario.getFullYear();
+            const mes = dataCalendario.getMonth();
+
+            const nomeMes = dataCalendario.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+            document.getElementById('tituloMesAno').textContent = nomeMes;
+
+            const feriadosAno = {
+                ...obterFeriadosNacionais(ano - 1),
+                ...obterFeriadosNacionais(ano),
+                ...obterFeriadosNacionais(ano + 1)
+            };
+
+            const filtroEq = document.getElementById('filtroCalEquipe').value;
+            const filtroProj = document.getElementById('filtroCalProjeto').value;
+
+            const solicitacoesVisiveis = listaSolicitacoes.filter(s => {
+                if (s.status === 'recusado') return false;
+                const colab = listaColaboradores.find(c => c.id === s.colaboradorId);
+                const eq = colab ? colab.equipe : s.equipe;
+                const proj = colab ? colab.projeto : s.projeto;
+                if (filtroEq && eq !== filtroEq) return false;
+                if (filtroProj && proj !== filtroProj) return false;
+                return true;
+            });
+
+            const diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+            let html = diasSemana.map(d => `<div class="cal-dia-semana">${d}</div>`).join('');
+
+            const primeiroDiaMes = new Date(ano, mes, 1);
+            const diaSemanaInicio = primeiroDiaMes.getDay();
+            const ultimoDiaMes = new Date(ano, mes + 1, 0).getDate();
+            const hojeISO = formatarISO(new Date());
+
+            // Preenche 42 células (6 semanas)
+            const dataInicioGrid = new Date(ano, mes, 1 - diaSemanaInicio);
+
+            for (let i = 0; i < 42; i++) {
+                const diaAtual = adicionarDias(dataInicioGrid, i);
+                const iso = formatarISO(diaAtual);
+                const outroMes = diaAtual.getMonth() !== mes;
+                const fds = diaAtual.getDay() === 0 || diaAtual.getDay() === 6;
+                const feriadoNome = feriadosAno[iso];
+                const ehHoje = iso === hojeISO;
+
+                const eventosDia = solicitacoesVisiveis.filter(s => iso >= s.dataInicio && iso <= s.dataFim);
+
+                let classes = ['cal-celula'];
+                if (outroMes) classes.push('outro-mes');
+                if (fds) classes.push('fim-de-semana');
+                if (feriadoNome) classes.push('eh-feriado');
+                if (ehHoje) classes.push('eh-hoje');
+
+                let eventosHtml = '';
+                if (feriadoNome) {
+                    eventosHtml += `<div class="tag-feriado" title="Feriado Nacional: ${feriadoNome}">🇧🇷 ${feriadoNome}</div>`;
+                }
+
+                eventosDia.forEach(ev => {
+                    const colab = listaColaboradores.find(c => c.id === ev.colaboradorId);
+                    const proj = colab ? colab.projeto : ev.projeto;
+                    const conflito = analisarConflitos(ev.colaboradorId, proj, ev.dataInicio, ev.dataFim, ev.id);
+                    let classeEv = ev.status === 'aprovado' ? 'evento-aprovado' : 'evento-pendente';
+                    if (conflito.temConflito) classeEv = 'evento-conflito';
+                    const primeiroNome = (ev.colaboradorNome || '').split(' ')[0];
+                    const tooltip = `${ev.colaboradorNome} (${proj}) • ${formatarBR(ev.dataInicio)} a ${formatarBR(ev.dataFim)} [${ev.status.toUpperCase()}]${conflito.temConflito ? ' - COM CONFLITO' : ''}`;
+                    eventosHtml += `<div class="evento-ferias ${classeEv}" title="${tooltip}">${conflito.temConflito ? '⚠️ ' : ''}${primeiroNome} (${proj})</div>`;
+                });
+
+                html += `
+                    <div class="${classes.join(' ')}" onclick="clicarDiaCalendario('${iso}')">
+                        <div class="cal-numero">
+                            <span>${diaAtual.getDate()}</span>
+                        </div>
+                        ${eventosHtml}
+                    </div>
+                `;
+            }
+
+            grid.innerHTML = html;
+        }
+
+        window.clicarDiaCalendario = (iso) => {
+            if (!colaboradorAtual) return;
+            const painel = document.getElementById('painelSolicitacao');
+            if (painel.style.display === 'none') {
+                abrirFormularioFerias(iso);
+            } else {
+                const inputIni = document.getElementById('feriasInicio');
+                const inputFim = document.getElementById('feriasFim');
+                if (!inputIni.value || (inputIni.value && inputFim.value)) {
+                    inputIni.value = iso;
+                    inputFim.value = '';
+                } else if (iso >= inputIni.value) {
+                    inputFim.value = iso;
+                } else {
+                    inputIni.value = iso;
+                }
+                validarFormularioFerias();
+            }
+        };
+
+        // -----------------------------------------------------------
+        // FORMULÁRIO DE SOLICITAÇÃO & REGRAS DE NEGÓCIO
+        // -----------------------------------------------------------
+        window.abrirFormularioFerias = (dataInicialSugerida = '') => {
+            if (!colaboradorAtual) {
+                alert("Seu usuário não possui cadastro de colaborador vinculado.");
+                return;
+            }
+            document.getElementById('formFerias').reset();
+            document.getElementById('feriasColaboradorNome').value = colaboradorAtual.nome;
+            document.getElementById('feriasEquipeProjeto').value = `${colaboradorAtual.equipe} • ${colaboradorAtual.projeto}`;
+
+            const selectPer = document.getElementById('feriasPeriodoAquisitivo');
+            const periodos = gerarPeriodosAquisitivos(colaboradorAtual.dataContratacao);
+            selectPer.innerHTML = periodos.map(p => `<option value="${p.chave}">${p.label}</option>`).join('');
+            if (periodos[1]) selectPer.value = periodos[1].chave;
+
+            if (dataInicialSugerida) {
+                document.getElementById('feriasInicio').value = dataInicialSugerida;
+            }
+
+            document.getElementById('painelSolicitacao').style.display = 'block';
+            document.getElementById('painelSolicitacao').scrollIntoView({ behavior: 'smooth' });
+            validarFormularioFerias();
+        };
+
+        window.fecharFormularioFerias = () => {
+            document.getElementById('painelSolicitacao').style.display = 'none';
+        };
+
+        ['feriasPeriodoAquisitivo', 'feriasInicio', 'feriasFim', 'chkCienteConflito'].forEach(id => {
+            document.getElementById(id).addEventListener('change', validarFormularioFerias);
+        });
+
+        function validarFormularioFerias() {
+            const btnEnviar = document.getElementById('btnEnviarSolicitacao');
+            const listaVal = document.getElementById('listaValidacoes');
+            const alertaConf = document.getElementById('alertaConflito');
+            const textoConf = document.getElementById('textoConflito');
+            const chkCiente = document.getElementById('chkCienteConflito');
+
+            const periodo = document.getElementById('feriasPeriodoAquisitivo').value;
+            const ini = document.getElementById('feriasInicio').value;
+            const fim = document.getElementById('feriasFim').value;
+
+            if (!ini || !fim) {
+                document.getElementById('feriasQtdDias').value = '0 dias';
+                listaVal.innerHTML = '<span style="color: var(--text-muted);">Informe a data de início e término para validar as regras.</span>';
+                alertaConf.style.display = 'none';
+                btnEnviar.disabled = true;
+                validacaoAtualOk = false;
+                return;
+            }
+
+            const dias = calcularDiasInclusivos(ini, fim);
+            document.getElementById('feriasQtdDias').value = dias > 0 ? `${dias} dias` : 'Inválido';
+
+            // Busca períodos existentes do mesmo colaborador no mesmo período aquisitivo (não recusados)
+            const existentes = listaSolicitacoes.filter(s =>
+                s.colaboradorId === colaboradorAtual.id &&
+                s.periodoAquisitivo === periodo &&
+                s.status !== 'recusado'
+            );
+
+            // Verifica sobreposição consigo mesmo (em qualquer período aquisitivo)
+            const sobrepoeProprias = listaSolicitacoes.some(s =>
+                s.colaboradorId === colaboradorAtual.id &&
+                s.status !== 'recusado' &&
+                datasSeSobrepoem(ini, fim, s.dataInicio, s.dataFim)
+            );
+
+            const diasJaAgendados = existentes.reduce((acc, s) => acc + s.dias, 0);
+            const qtdJaAgendada = existentes.length;
+            const totalComNovo = diasJaAgendados + dias;
+            const saldoRestante = 30 - totalComNovo;
+            const novoNumeroPeriodo = qtdJaAgendada + 1;
+            const todosOsPeriodos = [...existentes.map(e => e.dias), dias];
+            const jaTemPeriodo15 = todosOsPeriodos.some(d => d >= 15);
+
+            const erros = [];
+            const checks = [];
+
+            // 1. Datas válidas
+            if (dias <= 0) erros.push("A data de término deve ser igual ou posterior à data de início.");
+            if (sobrepoeProprias) erros.push("Você já possui um período de férias solicitado/aprovado nestas datas.");
+
+            // 2. Mínimo de 7 dias
+            if (dias >= 7) checks.push(`Período de ${dias} dias atende ao mínimo de 7 dias.`);
+            else erros.push("O período de férias não pode ser menor que 7 dias.");
+
+            // 3. Máximo de 3 períodos
+            if (novoNumeroPeriodo <= 3) checks.push(`Este será o ${novoNumeroPeriodo}º de no máximo 3 períodos no ciclo ${periodo}.`);
+            else erros.push(`Você já atingiu o limite máximo de 3 períodos para o ciclo ${periodo}.`);
+
+            // 4. Soma de 30 dias
+            if (totalComNovo > 30) {
+                erros.push(`A soma ultrapassa 30 dias (${totalComNovo} dias). Saldo disponível no ciclo ${periodo}: ${30 - diasJaAgendados} dias.`);
+            } else if (novoNumeroPeriodo === 3 && saldoRestante !== 0) {
+                erros.push(`Como este é o 3º e último período permitido, ele deve completar exatamente 30 dias (faltariam ${saldoRestante} dias).`);
+            } else if (saldoRestante > 0 && saldoRestante < 7) {
+                erros.push(`Este agendamento deixaria um saldo residual de ${saldoRestante} dia(s), o que impede um próximo período (mínimo 7 dias).`);
+            } else {
+                checks.push(`Soma no ciclo ${periodo}: ${totalComNovo}/30 dias (restam ${saldoRestante} dias).`);
+            }
+
+            // 5. Ao menos um período de 15 dias
+            if (jaTemPeriodo15) {
+                checks.push("Regra de ao menos um período de 15 dias ou mais atendida.");
+            } else if (novoNumeroPeriodo === 3 || saldoRestante < 15) {
+                erros.push(`É obrigatório ter ao menos um período de 15 dias no ciclo ${periodo}. Com este agendamento restariam apenas ${saldoRestante} dias.`);
+            } else {
+                checks.push(`Ainda é possível agendar um período de 15+ dias com o saldo restante (${saldoRestante} dias).`);
+            }
+
+            listaVal.innerHTML =
+                erros.map(e => `<div class="regra-item regra-erro">❌ ${e}</div>`).join('') +
+                checks.map(c => `<div class="regra-item regra-ok">✅ ${c}</div>`).join('');
+
+            // Análise de Conflito com outros analistas
+            conflitoAtual = analisarConflitos(colaboradorAtual.id, colaboradorAtual.projeto, ini, fim);
+
+            if (conflitoAtual.temConflito && dias > 0) {
+                alertaConf.style.display = 'block';
+                const linhas = conflitoAtual.detalhes.map(d => {
+                    const tagProj = d.mesmoProjeto
+                        ? `<strong style="color: var(--danger-color);">[MESMO PROJETO: ${d.projeto}]</strong>`
+                        : `[Projeto: ${d.projeto} | Equipe: ${d.equipe}]`;
+                    return `• <strong>${d.nome}</strong> ${tagProj} — ${formatarBR(d.dataInicio)} a ${formatarBR(d.dataFim)} (${d.status})`;
+                }).join('<br>');
+                textoConf.innerHTML = `Há sobreposição com as férias de:<br>${linhas}`;
+            } else {
+                alertaConf.style.display = 'none';
+                chkCiente.checked = false;
+            }
+
+            const conflitoAutorizado = !conflitoAtual.temConflito || chkCiente.checked;
+            validacaoAtualOk = erros.length === 0 && conflitoAutorizado;
+            btnEnviar.disabled = !validacaoAtualOk;
+        }
+
+        document.getElementById('formFerias').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            validarFormularioFerias();
+            if (!validacaoAtualOk) return;
+
+            loading.style.display = 'flex';
+            const ini = document.getElementById('feriasInicio').value;
+            const fim = document.getElementById('feriasFim').value;
+            const dias = calcularDiasInclusivos(ini, fim);
+
+            const payload = {
+                colaboradorId: colaboradorAtual.id,
+                colaboradorNome: colaboradorAtual.nome,
+                colaboradorEmail: colaboradorAtual.email.toLowerCase(),
+                equipe: colaboradorAtual.equipe,
+                projeto: colaboradorAtual.projeto,
+                periodoAquisitivo: document.getElementById('feriasPeriodoAquisitivo').value,
+                dataInicio: ini,
+                dataFim: fim,
+                dias,
+                observacao: document.getElementById('feriasObservacao').value.trim(),
+                status: 'pendente',
+                cienteConflito: conflitoAtual.temConflito ? document.getElementById('chkCienteConflito').checked : false,
+                criadoEm: new Date().toISOString()
+            };
+
+            try {
+                await addDoc(colSolicitacoes, payload);
+                await registrarLog('SOLICITACAO_CRIADA', payload);
+                fecharFormularioFerias();
+            } catch (err) {
+                alert("Erro ao enviar solicitação: " + err.message);
+            } finally {
+                loading.style.display = 'none';
+            }
+        });
+
+        // -----------------------------------------------------------
+        // MINHAS SOLICITAÇÕES
+        // -----------------------------------------------------------
+        function renderizarMinhasFerias() {
+            const tbody = document.getElementById('tbodyMinhasFerias');
+            if (!colaboradorAtual) {
+                tbody.innerHTML = '<tr><td colspan="7" class="mensagem-vazia">Nenhum vínculo de colaborador encontrado.</td></tr>';
+                return;
+            }
+
+            const minhas = listaSolicitacoes.filter(s => s.colaboradorId === colaboradorAtual.id);
+            if (minhas.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="mensagem-vazia">Você ainda não possui solicitações de férias registradas.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = minhas.map(s => {
+                const conflito = s.status !== 'recusado'
+                    ? analisarConflitos(s.colaboradorId, colaboradorAtual.projeto, s.dataInicio, s.dataFim, s.id)
+                    : { temConflito: false, mesmoProjeto: false, detalhes: [] };
+
+                let badgeStatus = `<span class="badge badge-${s.status}">${s.status}</span>`;
+                let infoConflito = s.observacao ? `<div>${s.observacao}</div>` : '';
+                if (s.justificativaRecusa) {
+                    infoConflito += `<div style="color: var(--danger-color); font-size: 12px;">Motivo recusa: ${s.justificativaRecusa}</div>`;
+                }
+                if (conflito.temConflito) {
+                    const cls = conflito.mesmoProjeto ? 'badge-conflito' : 'badge-conflito-geral';
+                    const txt = conflito.mesmoProjeto ? '⚠️ Conflito no mesmo projeto' : '⚠️ Conflito com outro analista';
+                    infoConflito += `<span class="badge ${cls}">${txt}</span>`;
+                }
+
+                const podeCancelar = s.status === 'pendente';
+                return `
+                    <tr>
+                        <td><strong>${s.periodoAquisitivo}</strong></td>
+                        <td>${formatarBR(s.dataInicio)}</td>
+                        <td>${formatarBR(s.dataFim)}</td>
+                        <td><strong>${s.dias} dias</strong></td>
+                        <td>${badgeStatus}</td>
+                        <td>${infoConflito || '-'}</td>
+                        <td style="text-align: center;">
+                            ${podeCancelar
+                                ? `<button class="btn-pequeno btn-recusar" onclick="cancelarSolicitacao('${s.id}')">Cancelar</button>`
+                                : '<span style="color: var(--text-muted); font-size: 12px;">-</span>'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        window.cancelarSolicitacao = async (id) => {
+            if (!confirm("Deseja cancelar e remover esta solicitação pendente?")) return;
+            loading.style.display = 'flex';
+            try {
+                await deleteDoc(doc(db, "ferias_solicitacoes", id));
+                await registrarLog('SOLICITACAO_CANCELADA', { id });
+            } catch (e) { alert("Erro ao cancelar."); }
+            loading.style.display = 'none';
+        };
+
+        // -----------------------------------------------------------
+        // PAINEL DE APROVAÇÕES (ADMIN)
+        // -----------------------------------------------------------
+        document.getElementById('filtroStatusAprovacao').addEventListener('change', renderizarAprovacoes);
+
+        function renderizarAprovacoes() {
+            const pendentes = listaSolicitacoes.filter(s => s.status === 'pendente');
+            const badge = document.getElementById('badgePendentes');
+            badge.textContent = pendentes.length;
+            badge.style.display = pendentes.length > 0 ? 'inline-block' : 'none';
+
+            const filtro = document.getElementById('filtroStatusAprovacao').value;
+            const filtradas = filtro === 'todos'
+                ? listaSolicitacoes
+                : listaSolicitacoes.filter(s => s.status === filtro);
+
+            const tbody = document.getElementById('tbodyAprovacoes');
+            if (filtradas.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="mensagem-vazia">Nenhuma solicitação encontrada para este filtro.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtradas.map(s => {
+                const colab = listaColaboradores.find(c => c.id === s.colaboradorId);
+                const equipe = colab ? colab.equipe : s.equipe;
+                const projeto = colab ? colab.projeto : s.projeto;
+
+                const conflito = s.status !== 'recusado'
+                    ? analisarConflitos(s.colaboradorId, projeto, s.dataInicio, s.dataFim, s.id)
+                    : { temConflito: false, mesmoProjeto: false, detalhes: [] };
+
+                let conflitoHtml = '<span style="color: var(--verde-claro); font-weight: 600;">Sem conflitos</span>';
+                if (conflito.temConflito) {
+                    const nomes = conflito.detalhes.map(d =>
+                        `<div>• ${d.nome} (${d.projeto}): ${formatarBR(d.dataInicio)} a ${formatarBR(d.dataFim)}</div>`
+                    ).join('');
+                    const cls = conflito.mesmoProjeto ? 'badge-conflito' : 'badge-conflito-geral';
+                    const titulo = conflito.mesmoProjeto ? '⚠️ CONFLITO NO MESMO PROJETO' : '⚠️ CONFLITO ENTRE ANALISTAS';
+                    conflitoHtml = `
+                        <span class="badge ${cls}">${titulo}</span>
+                        <div style="font-size: 11px; margin-top: 4px; color: var(--text-muted);">${nomes}</div>
+                        ${s.cienteConflito ? '<div style="font-size: 11px; color: var(--import-color); margin-top: 2px;">✔ Analista marcou ciência do conflito</div>' : ''}
+                    `;
+                }
+
+                return `
+                    <tr>
+                        <td>
+                            <strong>${s.colaboradorNome}</strong>
+                            ${s.observacao ? `<div style="font-size: 11px; color: var(--text-muted);">Obs: ${s.observacao}</div>` : ''}
+                        </td>
+                        <td>${equipe}<br><span style="color: var(--text-muted); font-size: 12px;">${projeto}</span></td>
+                        <td><strong>${s.periodoAquisitivo}</strong></td>
+                        <td>${formatarBR(s.dataInicio)} a ${formatarBR(s.dataFim)}<br><strong>(${s.dias} dias)</strong></td>
+                        <td>${conflitoHtml}</td>
+                        <td>
+                            <span class="badge badge-${s.status}">${s.status}</span>
+                            ${s.justificativaRecusa ? `<div style="font-size: 11px; color: var(--danger-color); margin-top: 3px;">${s.justificativaRecusa}</div>` : ''}
+                        </td>
+                        <td>
+                            <div class="acoes-container">
+                                ${s.status !== 'aprovado' ? `<button class="btn-pequeno btn-aprovar" onclick="decidirSolicitacao('${s.id}', 'aprovado')">Aprovar</button>` : ''}
+                                ${s.status !== 'recusado' ? `<button class="btn-pequeno btn-recusar" onclick="decidirSolicitacao('${s.id}', 'recusado')">Recusar</button>` : ''}
+                                <button class="btn-pequeno" onclick="excluirSolicitacaoAdmin('${s.id}')" title="Excluir registro">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        window.decidirSolicitacao = async (id, novoStatus) => {
+            let justificativa = '';
+            if (novoStatus === 'recusado') {
+                justificativa = prompt("Informe o motivo da recusa (opcional):") || '';
+            }
+            loading.style.display = 'flex';
+            try {
+                await updateDoc(doc(db, "ferias_solicitacoes", id), {
+                    status: novoStatus,
+                    justificativaRecusa: novoStatus === 'recusado' ? justificativa : '',
+                    avaliadoPor: usuarioLogado.email,
+                    avaliadoEm: new Date().toISOString()
+                });
+                await registrarLog('DECISAO_FERIAS', { id, novoStatus, justificativa });
+            } catch (e) { alert("Erro ao atualizar status."); }
+            loading.style.display = 'none';
+        };
+
+        window.excluirSolicitacaoAdmin = async (id) => {
+            if (!confirm("Excluir permanentemente esta solicitação de férias?")) return;
+            loading.style.display = 'flex';
+            try {
+                await deleteDoc(doc(db, "ferias_solicitacoes", id));
+                await registrarLog('EXCLUSAO_ADMIN', { id });
+            } catch (e) { alert("Erro ao excluir."); }
+            loading.style.display = 'none';
+        };
+
+        // -----------------------------------------------------------
+        // CADASTRO DE EQUIPES, PROJETOS E COLABORADORES (ADMIN)
+        // -----------------------------------------------------------
+        window.adicionarEquipe = async () => {
+            const input = document.getElementById('inputNovaEquipe');
+            const nome = input.value.trim();
+            if (!nome) return;
+            if (listaEquipes.some(e => e.nome.toLowerCase() === nome.toLowerCase())) return alert("Equipe já cadastrada.");
+            await addDoc(colEquipes, { nome });
+            input.value = '';
+        };
+
+        window.removerEquipe = async (id) => {
+            if (!confirm("Remover esta equipe?")) return;
+            await deleteDoc(doc(db, "ferias_equipes", id));
+        };
+
+        window.adicionarProjeto = async () => {
+            const input = document.getElementById('inputNovoProjeto');
+            const nome = input.value.trim();
+            if (!nome) return;
+            if (listaProjetos.some(p => p.nome.toLowerCase() === nome.toLowerCase())) return alert("Projeto já cadastrado.");
+            await addDoc(colProjetos, { nome });
+            input.value = '';
+        };
+
+        window.removerProjeto = async (id) => {
+            if (!confirm("Remover este projeto?")) return;
+            await deleteDoc(doc(db, "ferias_projetos", id));
+        };
+
+        function renderizarTagsEquipesProjetos() {
+            document.getElementById('listaEquipes').innerHTML = listaEquipes.length
+                ? listaEquipes.map(e => `<span class="tag-item">${e.nome} <button onclick="removerEquipe('${e.id}')" title="Remover">×</button></span>`).join('')
+                : '<span style="color: var(--text-muted); font-size: 13px;">Nenhuma equipe cadastrada.</span>';
+
+            document.getElementById('listaProjetos').innerHTML = listaProjetos.length
+                ? listaProjetos.map(p => `<span class="tag-item">${p.nome} <button onclick="removerProjeto('${p.id}')" title="Remover">×</button></span>`).join('')
+                : '<span style="color: var(--text-muted); font-size: 13px;">Nenhum projeto cadastrado.</span>';
+        }
+
+        function atualizarSelectsEquipesProjetos() {
+            const selColabEq = document.getElementById('colabEquipe');
+            const selColabProj = document.getElementById('colabProjeto');
+            const selCalEq = document.getElementById('filtroCalEquipe');
+            const selCalProj = document.getElementById('filtroCalProjeto');
+
+            const valEq = selColabEq.value;
+            const valProj = selColabProj.value;
+            const valCalEq = selCalEq.value;
+            const valCalProj = selCalProj.value;
+
+            selColabEq.innerHTML = '<option value="" disabled selected>Selecione...</option>' +
+                listaEquipes.map(e => `<option value="${e.nome}">${e.nome}</option>`).join('');
+            selColabProj.innerHTML = '<option value="" disabled selected>Selecione...</option>' +
+                listaProjetos.map(p => `<option value="${p.nome}">${p.nome}</option>`).join('');
+
+            selCalEq.innerHTML = '<option value="">Todas as Equipes</option>' +
+                listaEquipes.map(e => `<option value="${e.nome}">${e.nome}</option>`).join('');
+            selCalProj.innerHTML = '<option value="">Todos os Projetos</option>' +
+                listaProjetos.map(p => `<option value="${p.nome}">${p.nome}</option>`).join('');
+
+            if (valEq) selColabEq.value = valEq;
+            if (valProj) selColabProj.value = valProj;
+            if (valCalEq) selCalEq.value = valCalEq;
+            if (valCalProj) selCalProj.value = valCalProj;
+        }
+
+        document.getElementById('formColaborador').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('colabEmail').value.trim().toLowerCase();
+
+            const duplicado = listaColaboradores.find(c => c.email.toLowerCase() === email && c.id !== idColabEdicao);
+            if (duplicado) return alert("Já existe um colaborador cadastrado com este e-mail.");
+
+            loading.style.display = 'flex';
+            const dados = {
+                nome: document.getElementById('colabNome').value.trim(),
+                email,
+                dataContratacao: document.getElementById('colabContratacao').value,
+                equipe: document.getElementById('colabEquipe').value,
+                projeto: document.getElementById('colabProjeto').value,
+                perfil: document.getElementById('colabPerfil').value
+            };
+
+            try {
+                if (idColabEdicao) {
+                    await updateDoc(doc(db, "ferias_colaboradores", idColabEdicao), dados);
+                } else {
+                    await addDoc(colColaboradores, dados);
+                }
+                cancelarEdicaoColab();
+            } catch (err) {
+                alert("Erro ao salvar colaborador: " + err.message);
+            } finally {
+                loading.style.display = 'none';
+            }
+        });
+
+        window.editarColab = (id) => {
+            const c = listaColaboradores.find(x => x.id === id);
+            if (!c) return;
+            idColabEdicao = id;
+            document.getElementById('colabNome').value = c.nome;
+            document.getElementById('colabEmail').value = c.email;
+            document.getElementById('colabContratacao').value = c.dataContratacao;
+            document.getElementById('colabEquipe').value = c.equipe;
+            document.getElementById('colabProjeto').value = c.projeto;
+            document.getElementById('colabPerfil').value = c.perfil || 'analista';
+            document.getElementById('tituloFormColab').textContent = 'Editar Colaborador';
+            document.getElementById('btnSalvarColab').textContent = 'Atualizar Colaborador';
+            document.getElementById('btnCancelarEdicaoColab').style.display = 'inline-block';
+            document.getElementById('formColaborador').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        window.cancelarEdicaoColab = () => {
+            idColabEdicao = null;
+            document.getElementById('formColaborador').reset();
+            document.getElementById('tituloFormColab').textContent = 'Cadastrar Colaborador';
+            document.getElementById('btnSalvarColab').textContent = 'Salvar Colaborador';
+            document.getElementById('btnCancelarEdicaoColab').style.display = 'none';
+        };
+
+        window.excluirColab = async (id) => {
+            if (!confirm("Remover este colaborador? Ele perderá acesso ao sistema.")) return;
+            await deleteDoc(doc(db, "ferias_colaboradores", id));
+        };
+
+        function renderizarTabelaColaboradores() {
+            const tbody = document.getElementById('tbodyColaboradores');
+            if (listaColaboradores.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="mensagem-vazia">Nenhum colaborador cadastrado.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = listaColaboradores.map(c => `
+                <tr>
+                    <td><strong>${c.nome}</strong></td>
+                    <td>${c.email}</td>
+                    <td>${formatarBR(c.dataContratacao)}</td>
+                    <td>${c.equipe}</td>
+                    <td>${c.projeto}</td>
+                    <td><span class="badge ${c.perfil === 'admin' ? 'badge-pendente' : 'badge-aprovado'}">${c.perfil === 'admin' ? 'Admin' : 'Analista'}</span></td>
+                    <td>
+                        <div class="acoes-container">
+                            <button class="btn-icone icone-editar" onclick="editarColab('${c.id}')" title="Editar">✏️</button>
+                            <button class="btn-icone icone-excluir" onclick="excluirColab('${c.id}')" title="Excluir">🗑️</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
