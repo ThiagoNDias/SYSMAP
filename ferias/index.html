@@ -101,6 +101,37 @@
             font-size: 13px;
         }
 
+        /* Banner Alerta Férias Vencendo */
+        .banner-alerta {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            padding: 10px 20px;
+            z-index: 3999;
+            box-sizing: border-box;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            background-color: #ffc107;
+            color: #222;
+            font-size: 13px;
+            font-weight: 600;
+            gap: 12px;
+        }
+        .banner-alerta button {
+            background: #222;
+            color: #ffc107;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
         /* Tela de Login / Acesso Negado */
         #telaLogin, #telaAcessoNegado {
             position: fixed;
@@ -115,7 +146,6 @@
             justify-content: center;
             align-items: center;
         }
-
         #telaAcessoNegado { display: none; }
 
         .login-box {
@@ -142,7 +172,6 @@
             gap: 10px;
             margin-top: 20px;
         }
-
         .btn-google:hover { background-color: #357ae8; }
 
         /* NAVBAR PRINCIPAL */
@@ -185,7 +214,7 @@
             right: 0;
             top: 100%;
             background-color: var(--panel-bg);
-            min-width: 190px;
+            min-width: 200px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.2);
             border-radius: 6px;
             z-index: 5000;
@@ -263,6 +292,30 @@
             font-weight: bold;
         }
 
+        /* Seletor de Visão (Mensal / Anual Gantt) */
+        .seletor-visao {
+            display: inline-flex;
+            gap: 5px;
+            background-color: var(--border-light);
+            padding: 4px;
+            border-radius: 6px;
+        }
+        .btn-visao {
+            background-color: transparent;
+            color: var(--text-muted);
+            border: none;
+            padding: 6px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        .btn-visao.ativo {
+            background-color: var(--panel-bg);
+            color: var(--claro-red);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+
         /* Painéis e Formulários */
         .painel {
             background: var(--panel-bg);
@@ -273,7 +326,6 @@
             margin-bottom: 25px;
             transition: background-color 0.3s;
         }
-
         .painel.azul { border-top-color: var(--edit-color); }
 
         h2 {
@@ -327,7 +379,6 @@
             outline: none;
             border-color: var(--claro-red);
         }
-
         input:disabled, select:disabled { opacity: 0.7; cursor: not-allowed; }
 
         /* Botões */
@@ -362,6 +413,24 @@
         }
         button.btn-cancelar:hover { background-color: var(--border-light); }
 
+        .btn-acao-icone {
+            background-color: transparent;
+            padding: 0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            height: 38px;
+            width: 38px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .btn-exportar { color: var(--excel-color); border: 1px solid var(--excel-color); }
+        .btn-exportar:hover { background-color: var(--excel-color); color: #fff; }
+        .btn-teams { color: var(--teams-color); border: 1px solid var(--teams-color); }
+        .btn-teams:hover { background-color: var(--teams-color); color: #fff; }
+
         .btn-pequeno {
             padding: 6px 12px;
             border-radius: 4px;
@@ -378,14 +447,13 @@
         .btn-recusar { border-color: var(--danger-color); color: var(--danger-color); }
         .btn-recusar:hover { background: var(--danger-color); color: #fff; }
 
-        /* Cards de Resumo do Colaborador */
+        /* Cards de Resumo */
         .cards-resumo {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 15px;
             margin-bottom: 20px;
         }
-
         .card-stat {
             background: var(--bg-color);
             border: 1px solid var(--border-light);
@@ -393,12 +461,11 @@
             border-radius: 6px;
             padding: 15px;
         }
-
         .card-stat .titulo { font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: bold; }
         .card-stat .valor { font-size: 22px; font-weight: bold; margin-top: 6px; color: var(--text-color); }
         .card-stat .sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
 
-        /* Calendário */
+        /* Calendário Mensal */
         .calendario-header {
             display: flex;
             justify-content: space-between;
@@ -407,20 +474,8 @@
             flex-wrap: wrap;
             gap: 10px;
         }
-
-        .calendario-nav {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .calendario-nav h3 {
-            margin: 0;
-            min-width: 190px;
-            text-align: center;
-            font-size: 18px;
-            text-transform: capitalize;
-        }
+        .calendario-nav { display: flex; align-items: center; gap: 10px; }
+        .calendario-nav h3 { margin: 0; min-width: 170px; text-align: center; font-size: 18px; text-transform: capitalize; }
 
         .calendario-legenda {
             display: flex;
@@ -430,7 +485,6 @@
             align-items: center;
             margin-bottom: 12px;
         }
-
         .legenda-item { display: flex; align-items: center; gap: 6px; }
         .legenda-cor { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 
@@ -443,7 +497,6 @@
             background: var(--border-color);
             gap: 1px;
         }
-
         .cal-dia-semana {
             background-color: var(--claro-red);
             color: #fff;
@@ -453,7 +506,6 @@
             font-weight: bold;
             text-transform: uppercase;
         }
-
         .cal-celula {
             background-color: var(--panel-bg);
             min-height: 105px;
@@ -463,24 +515,14 @@
             gap: 4px;
             cursor: pointer;
             transition: background-color 0.15s;
-            position: relative;
         }
-
         .cal-celula:hover { background-color: var(--border-light); }
         .cal-celula.outro-mes { opacity: 0.4; }
         .cal-celula.fim-de-semana { background-color: rgba(128, 128, 128, 0.06); }
         .cal-celula.eh-hoje { background-color: var(--hoje-bg); box-shadow: inset 0 0 0 2px var(--claro-red); }
         .cal-celula.eh-feriado { background-color: var(--feriado-bg); }
-        .cal-celula.selecionado { box-shadow: inset 0 0 0 2px var(--edit-color); }
 
-        .cal-numero {
-            font-weight: bold;
-            font-size: 13px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
+        .cal-numero { font-weight: bold; font-size: 13px; }
         .tag-feriado {
             font-size: 10px;
             color: var(--feriado-text);
@@ -488,12 +530,10 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 100%;
             background: rgba(253, 126, 20, 0.15);
             padding: 2px 4px;
             border-radius: 3px;
         }
-
         .evento-ferias {
             font-size: 11px;
             padding: 2px 5px;
@@ -504,10 +544,37 @@
             text-overflow: ellipsis;
             font-weight: 600;
         }
-
         .evento-aprovado { background-color: var(--excel-color); }
         .evento-pendente { background-color: var(--edit-color); }
         .evento-conflito { border: 1.5px solid #ffeb3b; background-color: var(--claro-red); }
+
+        /* Visão Anual (Gantt) */
+        .gantt-container { overflow-x: auto; }
+        .gantt-tabela { width: 100%; border-collapse: collapse; min-width: 850px; }
+        .gantt-tabela th, .gantt-tabela td {
+            border: 1px solid var(--border-light);
+            padding: 8px 6px;
+            font-size: 12px;
+            text-align: center;
+        }
+        .gantt-tabela td.gantt-nome {
+            text-align: left;
+            font-weight: 600;
+            white-space: nowrap;
+            min-width: 180px;
+            padding-left: 10px;
+        }
+        .gantt-celula { vertical-align: top; min-width: 58px; }
+        .gantt-pill {
+            display: block;
+            font-size: 10px;
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: #fff;
+            margin-bottom: 3px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
 
         /* Alertas e Regras no Formulário */
         .caixa-regras {
@@ -518,7 +585,6 @@
             margin-bottom: 16px;
             font-size: 13px;
         }
-
         .regra-item { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
         .regra-ok { color: var(--verde-claro); font-weight: 600; }
         .regra-erro { color: var(--danger-color); font-weight: 600; }
@@ -540,12 +606,12 @@
             font-size: 13px;
             cursor: pointer;
             color: var(--text-color);
-            margin-top: 10px;
+            margin-top: 8px;
             font-weight: 600;
         }
         .checkbox-linha input { width: auto; margin-top: 2px; cursor: pointer; }
 
-        /* Badges de Status */
+        /* Badges */
         .badge {
             padding: 4px 8px;
             border-radius: 4px;
@@ -557,6 +623,7 @@
         .badge-pendente { background: rgba(77, 163, 255, 0.18); color: var(--edit-color); }
         .badge-aprovado { background: rgba(40, 167, 69, 0.18); color: var(--verde-claro); }
         .badge-recusado { background: rgba(220, 53, 69, 0.18); color: var(--danger-color); }
+        .badge-abono { background: rgba(23, 162, 184, 0.2); color: var(--template-color); margin-top: 4px; }
         .badge-conflito { background: var(--danger-color); color: #fff; margin-top: 4px; }
         .badge-conflito-geral { background: var(--import-color); color: #fff; margin-top: 4px; }
 
@@ -590,7 +657,6 @@
         .mensagem-vazia { text-align: center; color: var(--text-muted); font-style: italic; padding: 25px; }
 
         .acoes-container { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
-
         .btn-icone {
             background: transparent;
             border: none;
@@ -602,10 +668,8 @@
             justify-content: center;
         }
         .btn-icone:hover { background-color: var(--border-light); transform: scale(1.08); }
-        .icone-editar { color: var(--edit-color); }
-        .icone-excluir { color: var(--danger-color); }
 
-        /* Tags de Cadastros (Equipes / Projetos) */
+        /* Tags */
         .lista-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
         .tag-item {
             background: var(--bg-color);
@@ -667,13 +731,7 @@
         }
 
         #appContent { display: none; }
-
-        .rodape-versao {
-            text-align: center;
-            font-size: 12px;
-            color: var(--text-muted);
-            padding: 20px 0 0 0;
-        }
+        .rodape-versao { text-align: center; font-size: 12px; color: var(--text-muted); padding: 20px 0 0 0; }
 
         @media (max-width: 768px) {
             .cal-celula { min-height: 75px; padding: 4px; }
@@ -690,6 +748,12 @@
             <strong>Aviso de Privacidade:</strong> Este sistema utiliza seu nome e e-mail do Google para autenticação, controle de acesso e auditoria de férias, conforme a LGPD.
             <button id="btnFecharLGPD" class="btn-fechar-lgpd">Entendi</button>
         </p>
+    </div>
+
+    <!-- Banner de Alerta: Férias Vencendo (< 90 dias) -->
+    <div id="bannerVencimento" class="banner-alerta">
+        <span id="textoBannerVencimento"></span>
+        <button type="button" onclick="document.getElementById('bannerVencimento').style.display='none'">Fechar</button>
     </div>
 
     <div id="loading">Conectando...</div>
@@ -712,7 +776,7 @@
         </div>
     </div>
 
-    <!-- Tela de Acesso Negado (E-mail não cadastrado) -->
+    <!-- Tela de Acesso Negado -->
     <div id="telaAcessoNegado">
         <div class="login-box">
             <h2 style="justify-content: center; border: none; color: var(--danger-color);">Acesso Não Autorizado</h2>
@@ -730,7 +794,7 @@
     <div id="appContent">
 
         <!-- NAVBAR PRINCIPAL -->
-        <div class="navbar">
+        <div class="navbar" id="navbarPrincipal">
             <div class="navbar-brand">
                 <div class="titulo-container">
                     <h1>📅 Agendamento de Férias</h1>
@@ -741,7 +805,7 @@
                     <button class="dropbtn">Links úteis ▼</button>
                     <div class="dropdown-content">
                         <a href="/controle-chamados.html" target="_blank">Controle de Chamados</a>
-                        <a href="/SYSMAP/escalas/" target="_blank">Escalas (Agendador)</a>
+                        <a href="/SYSMAP/escalas/" target="_blank">Escalas (Fins de Semana)</a>
                         <a href="https://portal.sysmap.com.br/" target="_blank">SSG</a>
                     </div>
                 </div>
@@ -773,10 +837,10 @@
         <!-- ========================================== -->
         <div id="abaCalendario">
 
-            <!-- Resumo do Colaborador Logado -->
+            <!-- Resumo do Colaborador -->
             <div class="cards-resumo" id="cardsResumoColaborador"></div>
 
-            <!-- Painel de Solicitação de Férias (Expansível) -->
+            <!-- Painel de Solicitação de Férias -->
             <div class="painel" id="painelSolicitacao" style="display: none;">
                 <h2>
                     <span>Solicitar Período de Férias</span>
@@ -813,20 +877,26 @@
                         </div>
                     </div>
 
-                    <div class="linha-formulario">
+                    <div class="linha-formulario" style="align-items: center;">
                         <div class="campo">
                             <label for="feriasObservacao">Observação (opcional)</label>
                             <input type="text" id="feriasObservacao" placeholder="Ex: Viagem programada, alinhamento prévio...">
+                        </div>
+                        <div class="campo" style="justify-content: center;">
+                            <label class="checkbox-linha" style="margin-top: 18px; color: var(--template-color);">
+                                <input type="checkbox" id="chkAbonoPecuniario">
+                                Solicitar Abono Pecuniário (vender 10 dias neste ciclo)
+                            </label>
                         </div>
                     </div>
 
                     <!-- Validação das Regras em Tempo Real -->
                     <div class="caixa-regras" id="caixaRegras">
-                        <div style="font-weight: bold; margin-bottom: 8px; color: var(--claro-red);">Validação das Regras de Férias</div>
+                        <div style="font-weight: bold; margin-bottom: 8px; color: var(--claro-red);">Validação das Regras de Férias & CLT</div>
                         <div id="listaValidacoes">Selecione as datas para validar o período.</div>
                     </div>
 
-                    <!-- Alerta de Conflito de Sobreposição -->
+                    <!-- Alerta de Conflito -->
                     <div class="alerta-conflito" id="alertaConflito">
                         <div style="font-weight: bold; color: var(--danger-color); margin-bottom: 6px;">⚠️ Conflito de Férias Detectado!</div>
                         <div id="textoConflito" style="font-size: 13px;"></div>
@@ -843,23 +913,44 @@
                 </form>
             </div>
 
-            <!-- Painel do Calendário -->
+            <!-- Painel do Calendário (Mensal + Anual Gantt) -->
             <div class="painel">
                 <div class="calendario-header">
-                    <div class="calendario-nav">
-                        <button type="button" class="btn-pequeno" onclick="mudarMes(-1)">◀ Anterior</button>
-                        <h3 id="tituloMesAno">Mês / Ano</h3>
-                        <button type="button" class="btn-pequeno" onclick="mudarMes(1)">Próximo ▶</button>
-                        <button type="button" class="btn-pequeno" onclick="irParaHoje()">Hoje</button>
+                    <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+                        <div class="seletor-visao">
+                            <button type="button" id="btnVisaoMensal" class="btn-visao ativo" onclick="alterarVisaoCal('mensal')">📅 Mensal</button>
+                            <button type="button" id="btnVisaoAnual" class="btn-visao" onclick="alterarVisaoCal('anual')">📊 Anual (Gantt)</button>
+                        </div>
+
+                        <div class="calendario-nav" id="navMensal">
+                            <button type="button" class="btn-pequeno" onclick="mudarMes(-1)">◀</button>
+                            <h3 id="tituloMesAno">Mês / Ano</h3>
+                            <button type="button" class="btn-pequeno" onclick="mudarMes(1)">▶</button>
+                            <button type="button" class="btn-pequeno" onclick="irParaHoje()">Hoje</button>
+                        </div>
+
+                        <div class="calendario-nav" id="navAnual" style="display: none;">
+                            <button type="button" class="btn-pequeno" onclick="mudarAno(-1)">◀</button>
+                            <h3 id="tituloAnoGantt" style="min-width: 80px;">2026</h3>
+                            <button type="button" class="btn-pequeno" onclick="mudarAno(1)">▶</button>
+                        </div>
                     </div>
 
-                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                         <select id="filtroCalEquipe" style="width: auto; padding: 7px 10px; font-size: 13px;">
                             <option value="">Todas as Equipes</option>
                         </select>
                         <select id="filtroCalProjeto" style="width: auto; padding: 7px 10px; font-size: 13px;">
                             <option value="">Todos os Projetos</option>
                         </select>
+
+                        <button type="button" class="btn-acao-icone btn-exportar" onclick="exportarFeriasCSV()" title="Exportar Férias para Excel (CSV)">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        </button>
+                        <button type="button" class="btn-acao-icone btn-teams" onclick="copiarFeriasTeams()" title="Copiar Escala de Férias para o Teams">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        </button>
+
                         <button type="button" class="btn-salvar" style="flex: none; padding: 9px 18px;" id="btnAbrirSolicitacao" onclick="abrirFormularioFerias()">
                             ➕ Solicitar Férias
                         </button>
@@ -871,10 +962,16 @@
                     <span class="legenda-item"><span class="legenda-cor" style="background: var(--edit-color);"></span> Pendentes</span>
                     <span class="legenda-item"><span class="legenda-cor" style="background: var(--claro-red); border: 1px solid #ffeb3b;"></span> Com Conflito</span>
                     <span class="legenda-item"><span class="legenda-cor" style="background: var(--feriado-bg); border: 1px solid var(--feriado-text);"></span> Feriado Nacional</span>
-                    <span style="color: var(--text-muted); margin-left: auto; font-style: italic;">💡 Dica: clique em um dia no calendário para iniciar uma solicitação.</span>
+                    <span id="dicaCalendario" style="color: var(--text-muted); margin-left: auto; font-style: italic;">💡 Dica: clique em um dia no calendário para iniciar uma solicitação.</span>
                 </div>
 
+                <!-- Visão Mensal -->
                 <div class="calendario-grid" id="calendarioGrid"></div>
+
+                <!-- Visão Anual (Gantt) -->
+                <div class="gantt-container" id="ganttContainer" style="display: none;">
+                    <table class="gantt-tabela" id="ganttTabela"></table>
+                </div>
             </div>
 
             <!-- Tabela: Minhas Solicitações -->
@@ -889,7 +986,7 @@
                                 <th>Término</th>
                                 <th>Dias</th>
                                 <th>Status</th>
-                                <th>Conflito / Observação</th>
+                                <th>Detalhes / Conflito</th>
                                 <th style="text-align: center;">Ações</th>
                             </tr>
                         </thead>
@@ -1022,7 +1119,7 @@
             </div>
         </div>
 
-        <div class="rodape-versao">Agendamento de Férias • v01.00.000</div>
+        <div class="rodape-versao">Agendamento de Férias • /SYSMAP/ferias • v01.01.000</div>
     </div>
 
     <script type="module">
@@ -1043,7 +1140,7 @@
             bannerLGPD.style.display = 'none';
         });
 
-        // Tema (Mesma chave de preferência ou dedicada)
+        // Tema
         const btnTema = document.getElementById('btnTema');
         const temaSalvo = localStorage.getItem('tema_chamados');
         if (temaSalvo === 'claro') { document.body.classList.remove('dark-mode'); btnTema.textContent = '🌙 Tema'; }
@@ -1097,6 +1194,8 @@
         let idColabEdicao = null;
 
         let dataCalendario = new Date();
+        let anoGantt = new Date().getFullYear();
+        let visaoCalendario = 'mensal'; // 'mensal' ou 'anual'
         let validacaoAtualOk = false;
         let conflitoAtual = { temConflito: false, mesmoProjeto: false, detalhes: [] };
 
@@ -1159,6 +1258,34 @@
             };
         }
 
+        // Regra CLT Art. 134 § 3º: Vedado iniciar férias no período de 2 dias que antecede feriado ou DSR (sábado/domingo)
+        function verificarRegraCLTInicio(isoInicio) {
+            const dt = new Date(isoInicio + "T00:00:00");
+            const diaSemana = dt.getDay(); // 0=Dom, 4=Qui, 5=Sex, 6=Sab
+            if (diaSemana === 4 || diaSemana === 5 || diaSemana === 6 || diaSemana === 0) {
+                const nomes = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+                return {
+                    valido: false,
+                    motivo: `Regra CLT: Não é permitido iniciar férias na ${nomes[diaSemana]} (até 2 dias antes do fim de semana/DSR).`
+                };
+            }
+
+            const ano = dt.getFullYear();
+            const feriados = { ...obterFeriadosNacionais(ano), ...obterFeriadosNacionais(ano + 1) };
+
+            for (let offset = 0; offset <= 2; offset++) {
+                const checkISO = formatarISO(adicionarDias(dt, offset));
+                if (feriados[checkISO]) {
+                    const msgOffset = offset === 0 ? "no próprio feriado" : `a ${offset} dia(s) do feriado`;
+                    return {
+                        valido: false,
+                        motivo: `Regra CLT: Não é permitido iniciar férias ${msgOffset} de ${feriados[checkISO]} (${formatarBR(checkISO)}).`
+                    };
+                }
+            }
+            return { valido: true, motivo: "Data de início atende à regra CLT (fora de fins de semana e 2 dias antes de feriados)." };
+        }
+
         // -----------------------------------------------------------
         // UTILITÁRIOS DE DATA E PERÍODO AQUISITIVO
         // -----------------------------------------------------------
@@ -1172,8 +1299,7 @@
             if (!isoInicio || !isoFim) return 0;
             const d1 = new Date(isoInicio + "T00:00:00");
             const d2 = new Date(isoFim + "T00:00:00");
-            const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1;
-            return diff;
+            return Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1;
         }
 
         function gerarPeriodosAquisitivos(dataContratacaoISO) {
@@ -1181,15 +1307,15 @@
             const [anoC, mesC, diaC] = dataContratacaoISO.split('-').map(Number);
             const anoAtual = new Date().getFullYear();
             const periodos = [];
-            // Gera do ano de contratação até 2 anos à frente
             for (let ano = anoC; ano <= anoAtual + 1; ano++) {
                 const inicio = `${String(diaC).padStart(2,'0')}/${String(mesC).padStart(2,'0')}/${ano}`;
                 const fim = `${String(diaC).padStart(2,'0')}/${String(mesC).padStart(2,'0')}/${ano + 1}`;
-                const limiteConcessivo = `${String(diaC).padStart(2,'0')}/${String(mesC).padStart(2,'0')}/${ano + 2}`;
+                const limiteISO = `${ano + 2}-${String(mesC).padStart(2,'0')}-${String(diaC).padStart(2,'0')}`;
                 periodos.push({
                     chave: `${ano}/${ano + 1}`,
                     label: `${ano}/${ano + 1} (${inicio} a ${fim})`,
-                    limiteConcessivo
+                    limiteConcessivoBR: formatarBR(limiteISO),
+                    limiteConcessivoISO: limiteISO
                 });
             }
             return periodos.reverse();
@@ -1258,10 +1384,7 @@
                     .sort((a, b) => a.nome.localeCompare(b.nome));
                 verificarPermissaoAcesso();
                 renderizarTudo();
-            }, (err) => {
-                console.error(err);
-                loading.style.display = 'none';
-            });
+            }, () => { loading.style.display = 'none'; });
 
             onSnapshot(colSolicitacoes, (snap) => {
                 listaSolicitacoes = snap.docs.map(d => ({ id: d.id, ...d.data() }))
@@ -1308,14 +1431,15 @@
                 ? (colaboradorAtual ? `Admin • ${colaboradorAtual.projeto}` : 'Administrador')
                 : `${colaboradorAtual.equipe} • ${colaboradorAtual.projeto}`;
 
-            // Só libera o botão de solicitar férias se o usuário tiver cadastro de colaborador (para ter data de contratação/projeto)
             document.getElementById('btnAbrirSolicitacao').style.display = colaboradorAtual ? 'inline-block' : 'none';
         }
 
         function renderizarTudo() {
             if (!usuarioLogado || appContent.style.display === 'none') return;
+            verificarAlertasVencimento();
             renderizarCardsResumo();
-            renderizarCalendario();
+            if (visaoCalendario === 'mensal') renderizarCalendario();
+            else renderizarGanttAnual();
             renderizarMinhasFerias();
             if (ehAdmin()) {
                 renderizarAprovacoes();
@@ -1324,7 +1448,52 @@
         }
 
         // -----------------------------------------------------------
-        // NAVEGAÇÃO ENTRE ABAS
+        // ALERTA DE FÉRIAS VENCENDO (< 90 DIAS DO LIMITE CONCESSIVO)
+        // -----------------------------------------------------------
+        function verificarAlertasVencimento() {
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+            const alvoLista = ehAdmin() ? listaColaboradores : (colaboradorAtual ? [colaboradorAtual] : []);
+            const alertas = [];
+
+            alvoLista.forEach(colab => {
+                if (!colab.dataContratacao) return;
+                const periodos = gerarPeriodosAquisitivos(colab.dataContratacao);
+                periodos.forEach(p => {
+                    const limiteDt = new Date(p.limiteConcessivoISO + "T00:00:00");
+                    const diffDias = Math.ceil((limiteDt - hoje) / (1000 * 60 * 60 * 24));
+                    // Verifica períodos já vencidos (até -30 dias) ou vencendo em até 90 dias
+                    if (diffDias <= 90 && diffDias >= -30) {
+                        const sols = listaSolicitacoes.filter(s =>
+                            s.colaboradorId === colab.id &&
+                            s.periodoAquisitivo === p.chave &&
+                            s.status !== 'recusado'
+                        );
+                        const temAbono = sols.some(s => s.abonoPecuniario);
+                        const metaDias = temAbono ? 20 : 30;
+                        const agendados = sols.reduce((acc, s) => acc + s.dias, 0);
+                        if (agendados < metaDias) {
+                            alertas.push(`${colab.nome} (ciclo ${p.chave} vence em ${p.limiteConcessivoBR} — faltam ${metaDias - agendados}d)`);
+                        }
+                    }
+                });
+            });
+
+            const banner = document.getElementById('bannerVencimento');
+            const navbar = document.getElementById('navbarPrincipal');
+            if (alertas.length > 0) {
+                document.getElementById('textoBannerVencimento').textContent =
+                    `⚠️ Alerta de Férias Vencendo (< 90 dias): ${alertas.join(' | ')}`;
+                banner.style.display = 'flex';
+                navbar.style.marginTop = '55px';
+            } else {
+                banner.style.display = 'none';
+                navbar.style.marginTop = '15px';
+            }
+        }
+
+        // -----------------------------------------------------------
+        // NAVEGAÇÃO ENTRE ABAS E VISÕES
         // -----------------------------------------------------------
         window.alternarAba = (aba) => {
             ['calendario', 'aprovacoes', 'cadastros'].forEach(id => {
@@ -1335,8 +1504,22 @@
             });
         };
 
+        window.alterarVisaoCal = (visao) => {
+            visaoCalendario = visao;
+            document.getElementById('btnVisaoMensal').classList.toggle('ativo', visao === 'mensal');
+            document.getElementById('btnVisaoAnual').classList.toggle('ativo', visao === 'anual');
+            document.getElementById('navMensal').style.display = visao === 'mensal' ? 'flex' : 'none';
+            document.getElementById('navAnual').style.display = visao === 'anual' ? 'flex' : 'none';
+            document.getElementById('calendarioGrid').style.display = visao === 'mensal' ? 'grid' : 'none';
+            document.getElementById('ganttContainer').style.display = visao === 'anual' ? 'block' : 'none';
+            document.getElementById('dicaCalendario').style.display = visao === 'mensal' ? 'inline' : 'none';
+
+            if (visao === 'mensal') renderizarCalendario();
+            else renderizarGanttAnual();
+        };
+
         // -----------------------------------------------------------
-        // DETECÇÃO DE CONFLITOS (DINÂMICA)
+        // DETECÇÃO DE CONFLITOS
         // -----------------------------------------------------------
         function analisarConflitos(colaboradorId, projeto, dataInicio, dataFim, ignorarSolicitacaoId = null) {
             const sobreposicoes = listaSolicitacoes.filter(s => {
@@ -1383,16 +1566,17 @@
             }
 
             const periodos = gerarPeriodosAquisitivos(colaboradorAtual.dataContratacao);
-            const periodoAtual = periodos[1] || periodos[0]; // Período aquisitivo mais recente vencido ou vigente
+            const periodoAtual = periodos[1] || periodos[0];
             const minhasNoPeriodo = listaSolicitacoes.filter(s =>
                 s.colaboradorId === colaboradorAtual.id &&
                 s.periodoAquisitivo === periodoAtual.chave &&
                 s.status !== 'recusado'
             );
 
+            const temAbono = minhasNoPeriodo.some(s => s.abonoPecuniario);
+            const metaDias = temAbono ? 20 : 30;
             const diasUsados = minhasNoPeriodo.reduce((acc, s) => acc + s.dias, 0);
-            const saldo = Math.max(0, 30 - diasUsados);
-            const qtdPeriodos = minhasNoPeriodo.length;
+            const saldo = Math.max(0, metaDias - diasUsados);
 
             container.innerHTML = `
                 <div class="card-stat">
@@ -1403,55 +1587,50 @@
                 <div class="card-stat">
                     <div class="titulo">Período Aquisitivo Ref.</div>
                     <div class="valor">${periodoAtual.chave}</div>
-                    <div class="sub">Limite concessivo: ${periodoAtual.limiteConcessivo}</div>
+                    <div class="sub">Limite concessivo: ${periodoAtual.limiteConcessivoBR}</div>
                 </div>
                 <div class="card-stat">
                     <div class="titulo">Saldo Disponível (${periodoAtual.chave})</div>
                     <div class="valor" style="color: ${saldo > 0 ? 'var(--verde-claro)' : 'var(--text-muted)'};">${saldo} dias</div>
-                    <div class="sub">Utilizados/Agendados: ${diasUsados} de 30 dias</div>
+                    <div class="sub">Agendados: ${diasUsados}/${metaDias}d ${temAbono ? '(+10d abono)' : ''}</div>
                 </div>
                 <div class="card-stat">
                     <div class="titulo">Períodos Utilizados</div>
-                    <div class="valor">${qtdPeriodos} / 3</div>
-                    <div class="sub">Mín. 7 dias • Ao menos 1 de 15+ dias</div>
+                    <div class="valor">${minhasNoPeriodo.length} / 3</div>
+                    <div class="sub">Mín. 7 dias • Ao menos 1 de 14+ dias</div>
                 </div>
             `;
         }
 
         // -----------------------------------------------------------
-        // CALENDÁRIO COM FERIADOS NACIONAIS
+        // CALENDÁRIO MENSAL & GANTT ANUAL
         // -----------------------------------------------------------
         window.mudarMes = (delta) => {
             dataCalendario.setMonth(dataCalendario.getMonth() + delta);
             renderizarCalendario();
         };
-
         window.irParaHoje = () => {
             dataCalendario = new Date();
             renderizarCalendario();
         };
+        window.mudarAno = (delta) => {
+            anoGantt += delta;
+            renderizarGanttAnual();
+        };
 
-        document.getElementById('filtroCalEquipe').addEventListener('change', renderizarCalendario);
-        document.getElementById('filtroCalProjeto').addEventListener('change', renderizarCalendario);
+        document.getElementById('filtroCalEquipe').addEventListener('change', () => {
+            if (visaoCalendario === 'mensal') renderizarCalendario();
+            else renderizarGanttAnual();
+        });
+        document.getElementById('filtroCalProjeto').addEventListener('change', () => {
+            if (visaoCalendario === 'mensal') renderizarCalendario();
+            else renderizarGanttAnual();
+        });
 
-        function renderizarCalendario() {
-            const grid = document.getElementById('calendarioGrid');
-            const ano = dataCalendario.getFullYear();
-            const mes = dataCalendario.getMonth();
-
-            const nomeMes = dataCalendario.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-            document.getElementById('tituloMesAno').textContent = nomeMes;
-
-            const feriadosAno = {
-                ...obterFeriadosNacionais(ano - 1),
-                ...obterFeriadosNacionais(ano),
-                ...obterFeriadosNacionais(ano + 1)
-            };
-
+        function obterSolicitacoesFiltradasCalendario() {
             const filtroEq = document.getElementById('filtroCalEquipe').value;
             const filtroProj = document.getElementById('filtroCalProjeto').value;
-
-            const solicitacoesVisiveis = listaSolicitacoes.filter(s => {
+            return listaSolicitacoes.filter(s => {
                 if (s.status === 'recusado') return false;
                 const colab = listaColaboradores.find(c => c.id === s.colaboradorId);
                 const eq = colab ? colab.equipe : s.equipe;
@@ -1460,17 +1639,29 @@
                 if (filtroProj && proj !== filtroProj) return false;
                 return true;
             });
+        }
 
+        function renderizarCalendario() {
+            const grid = document.getElementById('calendarioGrid');
+            const ano = dataCalendario.getFullYear();
+            const mes = dataCalendario.getMonth();
+
+            document.getElementById('tituloMesAno').textContent =
+                dataCalendario.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+            const feriadosAno = {
+                ...obterFeriadosNacionais(ano - 1),
+                ...obterFeriadosNacionais(ano),
+                ...obterFeriadosNacionais(ano + 1)
+            };
+
+            const solicitacoesVisiveis = obterSolicitacoesFiltradasCalendario();
             const diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
             let html = diasSemana.map(d => `<div class="cal-dia-semana">${d}</div>`).join('');
 
             const primeiroDiaMes = new Date(ano, mes, 1);
-            const diaSemanaInicio = primeiroDiaMes.getDay();
-            const ultimoDiaMes = new Date(ano, mes + 1, 0).getDate();
+            const dataInicioGrid = new Date(ano, mes, 1 - primeiroDiaMes.getDay());
             const hojeISO = formatarISO(new Date());
-
-            // Preenche 42 células (6 semanas)
-            const dataInicioGrid = new Date(ano, mes, 1 - diaSemanaInicio);
 
             for (let i = 0; i < 42; i++) {
                 const diaAtual = adicionarDias(dataInicioGrid, i);
@@ -1506,15 +1697,61 @@
 
                 html += `
                     <div class="${classes.join(' ')}" onclick="clicarDiaCalendario('${iso}')">
-                        <div class="cal-numero">
-                            <span>${diaAtual.getDate()}</span>
-                        </div>
+                        <div class="cal-numero"><span>${diaAtual.getDate()}</span></div>
                         ${eventosHtml}
                     </div>
                 `;
             }
 
             grid.innerHTML = html;
+        }
+
+        function renderizarGanttAnual() {
+            document.getElementById('tituloAnoGantt').textContent = anoGantt;
+            const tabela = document.getElementById('ganttTabela');
+            const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+
+            const filtroEq = document.getElementById('filtroCalEquipe').value;
+            const filtroProj = document.getElementById('filtroCalProjeto').value;
+
+            const colabsFiltrados = listaColaboradores.filter(c => {
+                if (filtroEq && c.equipe !== filtroEq) return false;
+                if (filtroProj && c.projeto !== filtroProj) return false;
+                return true;
+            });
+
+            let html = `<thead><tr><th style="text-align:left;">Colaborador (Projeto)</th>${meses.map(m => `<th>${m}</th>`).join('')}</tr></thead><tbody>`;
+
+            if (colabsFiltrados.length === 0) {
+                html += `<tr><td colspan="13" class="mensagem-vazia">Nenhum colaborador encontrado para os filtros selecionados.</td></tr>`;
+            } else {
+                colabsFiltrados.forEach(c => {
+                    const solsColab = listaSolicitacoes.filter(s => s.colaboradorId === c.id && s.status !== 'recusado');
+                    html += `<tr><td class="gantt-nome">${c.nome}<br><span style="font-size:11px; color:var(--text-muted); font-weight:normal;">${c.projeto}</span></td>`;
+
+                    for (let m = 0; m < 12; m++) {
+                        const iniMes = `${anoGantt}-${String(m + 1).padStart(2, '0')}-01`;
+                        const fimMes = formatarISO(new Date(anoGantt, m + 1, 0));
+                        const noMes = solsColab.filter(s => datasSeSobrepoem(s.dataInicio, s.dataFim, iniMes, fimMes));
+
+                        const pills = noMes.map(s => {
+                            const conflito = analisarConflitos(s.colaboradorId, c.projeto, s.dataInicio, s.dataFim, s.id);
+                            let cls = s.status === 'aprovado' ? 'evento-aprovado' : 'evento-pendente';
+                            if (conflito.temConflito) cls = 'evento-conflito';
+                            const dIni = s.dataInicio.split('-')[2];
+                            const dFim = s.dataFim.split('-')[2];
+                            const tip = `${formatarBR(s.dataInicio)} a ${formatarBR(s.dataFim)} (${s.dias}d) - ${s.status.toUpperCase()}`;
+                            return `<span class="gantt-pill ${cls}" title="${tip}">${dIni}–${dFim} (${s.dias}d)</span>`;
+                        }).join('');
+
+                        html += `<td class="gantt-celula">${pills}</td>`;
+                    }
+                    html += `</tr>`;
+                });
+            }
+
+            html += `</tbody>`;
+            tabela.innerHTML = html;
         }
 
         window.clicarDiaCalendario = (iso) => {
@@ -1538,13 +1775,83 @@
         };
 
         // -----------------------------------------------------------
-        // FORMULÁRIO DE SOLICITAÇÃO & REGRAS DE NEGÓCIO
+        // EXPORTAÇÃO CSV E MICROSOFT TEAMS
+        // -----------------------------------------------------------
+        window.exportarFeriasCSV = () => {
+            const lista = obterSolicitacoesFiltradasCalendario();
+            if (lista.length === 0) return alert("Não há férias para exportar com os filtros atuais.");
+
+            let csv = "\uFEFFColaborador;Equipe;Projeto;Período Aquisitivo;Início;Término;Dias;Abono (10d);Status;Observação\n";
+            lista.forEach(s => {
+                const clean = (t) => (t || '').replace(/"/g, '""').replace(/(\r\n|\n|\r)/gm, " ");
+                csv += `"${clean(s.colaboradorNome)}";"${clean(s.equipe)}";"${clean(s.projeto)}";"${s.periodoAquisitivo}";"${formatarBR(s.dataInicio)}";"${formatarBR(s.dataFim)}";"${s.dias}";"${s.abonoPecuniario ? 'Sim' : 'Não'}";"${s.status.toUpperCase()}";"${clean(s.observacao)}"\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `Relatorio_Ferias_${formatarISO(new Date())}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        };
+
+        window.copiarFeriasTeams = () => {
+            const lista = obterSolicitacoesFiltradasCalendario();
+            if (lista.length === 0) return alert("Não há férias para copiar com os filtros atuais.");
+
+            const hora = new Date().getHours();
+            const saudacao = hora < 12 ? "bom dia" : hora < 18 ? "boa tarde" : "boa noite";
+
+            let html = `<div style="font-family:'Segoe UI',Arial,sans-serif; margin-bottom:12px;">
+                Pessoal, ${saudacao},<br><br>Segue o cronograma de férias atualizado:
+            </div>
+            <table style="border-collapse:collapse; width:100%; font-family:'Segoe UI',Arial,sans-serif; border:1px solid #d1d1d1;">
+                <thead style="background-color:#f3f2f1;">
+                    <tr style="text-align:left;">
+                        <th style="border:1px solid #edebe9; padding:8px;">Colaborador</th>
+                        <th style="border:1px solid #edebe9; padding:8px;">Projeto</th>
+                        <th style="border:1px solid #edebe9; padding:8px;">Período</th>
+                        <th style="border:1px solid #edebe9; padding:8px;">Dias</th>
+                        <th style="border:1px solid #edebe9; padding:8px;">Status</th>
+                    </tr>
+                </thead><tbody>`;
+
+            lista.forEach(s => {
+                html += `<tr>
+                    <td style="border:1px solid #edebe9; padding:8px;">${s.colaboradorNome}</td>
+                    <td style="border:1px solid #edebe9; padding:8px;">${s.projeto}</td>
+                    <td style="border:1px solid #edebe9; padding:8px;">${formatarBR(s.dataInicio)} a ${formatarBR(s.dataFim)}</td>
+                    <td style="border:1px solid #edebe9; padding:8px;">${s.dias} dias${s.abonoPecuniario ? ' (+10d abono)' : ''}</td>
+                    <td style="border:1px solid #edebe9; padding:8px;">${s.status.toUpperCase()}</td>
+                </tr>`;
+            });
+            html += `</tbody></table>`;
+
+            const tempDiv = document.createElement("div");
+            tempDiv.innerHTML = html;
+            tempDiv.style.position = "absolute";
+            tempDiv.style.left = "-9999px";
+            document.body.appendChild(tempDiv);
+
+            const range = document.createRange();
+            range.selectNodeContents(tempDiv);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            try {
+                document.execCommand("copy");
+                alert("Tabela de férias copiada para o Teams!");
+            } catch { alert("Erro ao copiar."); }
+            document.body.removeChild(tempDiv);
+        };
+
+        // -----------------------------------------------------------
+        // FORMULÁRIO DE SOLICITAÇÃO & REGRAS DE NEGÓCIO + CLT + ABONO
         // -----------------------------------------------------------
         window.abrirFormularioFerias = (dataInicialSugerida = '') => {
-            if (!colaboradorAtual) {
-                alert("Seu usuário não possui cadastro de colaborador vinculado.");
-                return;
-            }
+            if (!colaboradorAtual) return alert("Seu usuário não possui cadastro de colaborador vinculado.");
             document.getElementById('formFerias').reset();
             document.getElementById('feriasColaboradorNome').value = colaboradorAtual.nome;
             document.getElementById('feriasEquipeProjeto').value = `${colaboradorAtual.equipe} • ${colaboradorAtual.projeto}`;
@@ -1554,9 +1861,7 @@
             selectPer.innerHTML = periodos.map(p => `<option value="${p.chave}">${p.label}</option>`).join('');
             if (periodos[1]) selectPer.value = periodos[1].chave;
 
-            if (dataInicialSugerida) {
-                document.getElementById('feriasInicio').value = dataInicialSugerida;
-            }
+            if (dataInicialSugerida) document.getElementById('feriasInicio').value = dataInicialSugerida;
 
             document.getElementById('painelSolicitacao').style.display = 'block';
             document.getElementById('painelSolicitacao').scrollIntoView({ behavior: 'smooth' });
@@ -1567,7 +1872,7 @@
             document.getElementById('painelSolicitacao').style.display = 'none';
         };
 
-        ['feriasPeriodoAquisitivo', 'feriasInicio', 'feriasFim', 'chkCienteConflito'].forEach(id => {
+        ['feriasPeriodoAquisitivo', 'feriasInicio', 'feriasFim', 'chkAbonoPecuniario', 'chkCienteConflito'].forEach(id => {
             document.getElementById(id).addEventListener('change', validarFormularioFerias);
         });
 
@@ -1577,10 +1882,26 @@
             const alertaConf = document.getElementById('alertaConflito');
             const textoConf = document.getElementById('textoConflito');
             const chkCiente = document.getElementById('chkCienteConflito');
+            const chkAbono = document.getElementById('chkAbonoPecuniario');
 
             const periodo = document.getElementById('feriasPeriodoAquisitivo').value;
             const ini = document.getElementById('feriasInicio').value;
             const fim = document.getElementById('feriasFim').value;
+
+            const existentes = listaSolicitacoes.filter(s =>
+                s.colaboradorId === colaboradorAtual.id &&
+                s.periodoAquisitivo === periodo &&
+                s.status !== 'recusado'
+            );
+
+            // Se já existe abono marcado no ciclo, mantém marcado e travado
+            const cicloJaTemAbono = existentes.some(s => s.abonoPecuniario);
+            if (cicloJaTemAbono) {
+                chkAbono.checked = true;
+                chkAbono.disabled = true;
+            } else {
+                chkAbono.disabled = false;
+            }
 
             if (!ini || !fim) {
                 document.getElementById('feriasQtdDias').value = '0 dias';
@@ -1594,68 +1915,69 @@
             const dias = calcularDiasInclusivos(ini, fim);
             document.getElementById('feriasQtdDias').value = dias > 0 ? `${dias} dias` : 'Inválido';
 
-            // Busca períodos existentes do mesmo colaborador no mesmo período aquisitivo (não recusados)
-            const existentes = listaSolicitacoes.filter(s =>
-                s.colaboradorId === colaboradorAtual.id &&
-                s.periodoAquisitivo === periodo &&
-                s.status !== 'recusado'
-            );
-
-            // Verifica sobreposição consigo mesmo (em qualquer período aquisitivo)
             const sobrepoeProprias = listaSolicitacoes.some(s =>
                 s.colaboradorId === colaboradorAtual.id &&
                 s.status !== 'recusado' &&
                 datasSeSobrepoem(ini, fim, s.dataInicio, s.dataFim)
             );
 
+            const usandoAbono = chkAbono.checked;
+            const metaDescanso = usandoAbono ? 20 : 30;
             const diasJaAgendados = existentes.reduce((acc, s) => acc + s.dias, 0);
             const qtdJaAgendada = existentes.length;
             const totalComNovo = diasJaAgendados + dias;
-            const saldoRestante = 30 - totalComNovo;
+            const saldoRestante = metaDescanso - totalComNovo;
             const novoNumeroPeriodo = qtdJaAgendada + 1;
             const todosOsPeriodos = [...existentes.map(e => e.dias), dias];
-            const jaTemPeriodo15 = todosOsPeriodos.some(d => d >= 15);
+            const jaTemPeriodo14 = todosOsPeriodos.some(d => d >= 14);
 
             const erros = [];
             const checks = [];
 
-            // 1. Datas válidas
+            // 1. Datas válidas + sobreposição própria
             if (dias <= 0) erros.push("A data de término deve ser igual ou posterior à data de início.");
             if (sobrepoeProprias) erros.push("Você já possui um período de férias solicitado/aprovado nestas datas.");
 
-            // 2. Mínimo de 7 dias
+            // 2. Regra CLT 2 dias antes de feriado ou DSR
+            if (dias > 0) {
+                const clt = verificarRegraCLTInicio(ini);
+                if (clt.valido) checks.push(clt.motivo);
+                else erros.push(clt.motivo);
+            }
+
+            // 3. Mínimo de 7 dias
             if (dias >= 7) checks.push(`Período de ${dias} dias atende ao mínimo de 7 dias.`);
             else erros.push("O período de férias não pode ser menor que 7 dias.");
 
-            // 3. Máximo de 3 períodos
+            // 4. Máximo de 3 períodos
             if (novoNumeroPeriodo <= 3) checks.push(`Este será o ${novoNumeroPeriodo}º de no máximo 3 períodos no ciclo ${periodo}.`);
             else erros.push(`Você já atingiu o limite máximo de 3 períodos para o ciclo ${periodo}.`);
 
-            // 4. Soma de 30 dias
-            if (totalComNovo > 30) {
-                erros.push(`A soma ultrapassa 30 dias (${totalComNovo} dias). Saldo disponível no ciclo ${periodo}: ${30 - diasJaAgendados} dias.`);
+            // 5. Soma de 30 dias (ou 20 + 10 abono)
+            if (totalComNovo > metaDescanso) {
+                erros.push(`A soma ultrapassa o limite de ${metaDescanso} dias de descanso${usandoAbono ? ' (com abono de 10 dias)' : ''}. Saldo disponível: ${Math.max(0, metaDescanso - diasJaAgendados)} dias.`);
             } else if (novoNumeroPeriodo === 3 && saldoRestante !== 0) {
-                erros.push(`Como este é o 3º e último período permitido, ele deve completar exatamente 30 dias (faltariam ${saldoRestante} dias).`);
+                erros.push(`Como este é o 3º e último período permitido, ele deve completar exatamente ${metaDescanso} dias (faltariam ${saldoRestante} dias).`);
             } else if (saldoRestante > 0 && saldoRestante < 7) {
-                erros.push(`Este agendamento deixaria um saldo residual de ${saldoRestante} dia(s), o que impede um próximo período (mínimo 7 dias).`);
+                erros.push(`Este agendamento deixaria um saldo residual de ${saldoRestante} dia(s), o que impede um próximo período (mínimo 7 dias).${usandoAbono ? ' Com abono de 10 dias, agende os 20 dias corridos.' : ''}`);
             } else {
-                checks.push(`Soma no ciclo ${periodo}: ${totalComNovo}/30 dias (restam ${saldoRestante} dias).`);
+                checks.push(`Soma no ciclo ${periodo}: ${totalComNovo}/${metaDescanso} dias${usandoAbono ? ' (+10d abono = 30d)' : ''} — restam ${saldoRestante} dias.`);
             }
 
-            // 5. Ao menos um período de 15 dias
-            if (jaTemPeriodo15) {
-                checks.push("Regra de ao menos um período de 15 dias ou mais atendida.");
-            } else if (novoNumeroPeriodo === 3 || saldoRestante < 15) {
-                erros.push(`É obrigatório ter ao menos um período de 15 dias no ciclo ${periodo}. Com este agendamento restariam apenas ${saldoRestante} dias.`);
-            } else {
-                checks.push(`Ainda é possível agendar um período de 15+ dias com o saldo restante (${saldoRestante} dias).`);
-            }
+            // 6. Ao menos um período de 14 dias
+            if (jaTemPeriodo14) {
+    checks.push("Regra de ao menos um período de 14 dias ou mais atendida.");
+} else if (novoNumeroPeriodo === 3 || saldoRestante < 14) {
+    erros.push(`É obrigatório ter ao menos um período de 14 dias no ciclo ${periodo}. Com este agendamento restariam apenas ${saldoRestante} dias.`);
+} else {
+    checks.push(`Ainda é possível agendar um período de 14+ dias com o saldo restante (${saldoRestante} dias).`);
+}
 
             listaVal.innerHTML =
                 erros.map(e => `<div class="regra-item regra-erro">❌ ${e}</div>`).join('') +
                 checks.map(c => `<div class="regra-item regra-ok">✅ ${c}</div>`).join('');
 
-            // Análise de Conflito com outros analistas
+            // Conflito com outros analistas
             conflitoAtual = analisarConflitos(colaboradorAtual.id, colaboradorAtual.projeto, ini, fim);
 
             if (conflitoAtual.temConflito && dias > 0) {
@@ -1685,7 +2007,6 @@
             loading.style.display = 'flex';
             const ini = document.getElementById('feriasInicio').value;
             const fim = document.getElementById('feriasFim').value;
-            const dias = calcularDiasInclusivos(ini, fim);
 
             const payload = {
                 colaboradorId: colaboradorAtual.id,
@@ -1696,7 +2017,8 @@
                 periodoAquisitivo: document.getElementById('feriasPeriodoAquisitivo').value,
                 dataInicio: ini,
                 dataFim: fim,
-                dias,
+                dias: calcularDiasInclusivos(ini, fim),
+                abonoPecuniario: document.getElementById('chkAbonoPecuniario').checked,
                 observacao: document.getElementById('feriasObservacao').value.trim(),
                 status: 'pendente',
                 cienteConflito: conflitoAtual.temConflito ? document.getElementById('chkCienteConflito').checked : false,
@@ -1735,28 +2057,25 @@
                     ? analisarConflitos(s.colaboradorId, colaboradorAtual.projeto, s.dataInicio, s.dataFim, s.id)
                     : { temConflito: false, mesmoProjeto: false, detalhes: [] };
 
-                let badgeStatus = `<span class="badge badge-${s.status}">${s.status}</span>`;
-                let infoConflito = s.observacao ? `<div>${s.observacao}</div>` : '';
-                if (s.justificativaRecusa) {
-                    infoConflito += `<div style="color: var(--danger-color); font-size: 12px;">Motivo recusa: ${s.justificativaRecusa}</div>`;
-                }
+                let detalhesHtml = s.observacao ? `<div>${s.observacao}</div>` : '';
+                if (s.abonoPecuniario) detalhesHtml += `<span class="badge badge-abono">Abono: +10 dias vendidos</span> `;
+                if (s.justificativaRecusa) detalhesHtml += `<div style="color: var(--danger-color); font-size: 12px;">Motivo recusa: ${s.justificativaRecusa}</div>`;
                 if (conflito.temConflito) {
                     const cls = conflito.mesmoProjeto ? 'badge-conflito' : 'badge-conflito-geral';
                     const txt = conflito.mesmoProjeto ? '⚠️ Conflito no mesmo projeto' : '⚠️ Conflito com outro analista';
-                    infoConflito += `<span class="badge ${cls}">${txt}</span>`;
+                    detalhesHtml += `<span class="badge ${cls}">${txt}</span>`;
                 }
 
-                const podeCancelar = s.status === 'pendente';
                 return `
                     <tr>
                         <td><strong>${s.periodoAquisitivo}</strong></td>
                         <td>${formatarBR(s.dataInicio)}</td>
                         <td>${formatarBR(s.dataFim)}</td>
                         <td><strong>${s.dias} dias</strong></td>
-                        <td>${badgeStatus}</td>
-                        <td>${infoConflito || '-'}</td>
+                        <td><span class="badge badge-${s.status}">${s.status}</span></td>
+                        <td>${detalhesHtml || '-'}</td>
                         <td style="text-align: center;">
-                            ${podeCancelar
+                            ${s.status === 'pendente'
                                 ? `<button class="btn-pequeno btn-recusar" onclick="cancelarSolicitacao('${s.id}')">Cancelar</button>`
                                 : '<span style="color: var(--text-muted); font-size: 12px;">-</span>'}
                         </td>
@@ -1771,7 +2090,7 @@
             try {
                 await deleteDoc(doc(db, "ferias_solicitacoes", id));
                 await registrarLog('SOLICITACAO_CANCELADA', { id });
-            } catch (e) { alert("Erro ao cancelar."); }
+            } catch { alert("Erro ao cancelar."); }
             loading.style.display = 'none';
         };
 
@@ -1787,9 +2106,7 @@
             badge.style.display = pendentes.length > 0 ? 'inline-block' : 'none';
 
             const filtro = document.getElementById('filtroStatusAprovacao').value;
-            const filtradas = filtro === 'todos'
-                ? listaSolicitacoes
-                : listaSolicitacoes.filter(s => s.status === filtro);
+            const filtradas = filtro === 'todos' ? listaSolicitacoes : listaSolicitacoes.filter(s => s.status === filtro);
 
             const tbody = document.getElementById('tbodyAprovacoes');
             if (filtradas.length === 0) {
@@ -1824,7 +2141,8 @@
                     <tr>
                         <td>
                             <strong>${s.colaboradorNome}</strong>
-                            ${s.observacao ? `<div style="font-size: 11px; color: var(--text-muted);">Obs: ${s.observacao}</div>` : ''}
+                            ${s.abonoPecuniario ? '<br><span class="badge badge-abono">Abono +10d</span>' : ''}
+                            ${s.observacao ? `<div style="font-size: 11px; color: var(--text-muted); margin-top:3px;">Obs: ${s.observacao}</div>` : ''}
                         </td>
                         <td>${equipe}<br><span style="color: var(--text-muted); font-size: 12px;">${projeto}</span></td>
                         <td><strong>${s.periodoAquisitivo}</strong></td>
@@ -1848,9 +2166,7 @@
 
         window.decidirSolicitacao = async (id, novoStatus) => {
             let justificativa = '';
-            if (novoStatus === 'recusado') {
-                justificativa = prompt("Informe o motivo da recusa (opcional):") || '';
-            }
+            if (novoStatus === 'recusado') justificativa = prompt("Informe o motivo da recusa (opcional):") || '';
             loading.style.display = 'flex';
             try {
                 await updateDoc(doc(db, "ferias_solicitacoes", id), {
@@ -1860,7 +2176,7 @@
                     avaliadoEm: new Date().toISOString()
                 });
                 await registrarLog('DECISAO_FERIAS', { id, novoStatus, justificativa });
-            } catch (e) { alert("Erro ao atualizar status."); }
+            } catch { alert("Erro ao atualizar status."); }
             loading.style.display = 'none';
         };
 
@@ -1870,7 +2186,7 @@
             try {
                 await deleteDoc(doc(db, "ferias_solicitacoes", id));
                 await registrarLog('EXCLUSAO_ADMIN', { id });
-            } catch (e) { alert("Erro ao excluir."); }
+            } catch { alert("Erro ao excluir."); }
             loading.style.display = 'none';
         };
 
@@ -1885,12 +2201,9 @@
             await addDoc(colEquipes, { nome });
             input.value = '';
         };
-
         window.removerEquipe = async (id) => {
-            if (!confirm("Remover esta equipe?")) return;
-            await deleteDoc(doc(db, "ferias_equipes", id));
+            if (confirm("Remover esta equipe?")) await deleteDoc(doc(db, "ferias_equipes", id));
         };
-
         window.adicionarProjeto = async () => {
             const input = document.getElementById('inputNovoProjeto');
             const nome = input.value.trim();
@@ -1899,19 +2212,17 @@
             await addDoc(colProjetos, { nome });
             input.value = '';
         };
-
         window.removerProjeto = async (id) => {
-            if (!confirm("Remover este projeto?")) return;
-            await deleteDoc(doc(db, "ferias_projetos", id));
+            if (confirm("Remover este projeto?")) await deleteDoc(doc(db, "ferias_projetos", id));
         };
 
         function renderizarTagsEquipesProjetos() {
             document.getElementById('listaEquipes').innerHTML = listaEquipes.length
-                ? listaEquipes.map(e => `<span class="tag-item">${e.nome} <button onclick="removerEquipe('${e.id}')" title="Remover">×</button></span>`).join('')
+                ? listaEquipes.map(e => `<span class="tag-item">${e.nome} <button onclick="removerEquipe('${e.id}')">×</button></span>`).join('')
                 : '<span style="color: var(--text-muted); font-size: 13px;">Nenhuma equipe cadastrada.</span>';
 
             document.getElementById('listaProjetos').innerHTML = listaProjetos.length
-                ? listaProjetos.map(p => `<span class="tag-item">${p.nome} <button onclick="removerProjeto('${p.id}')" title="Remover">×</button></span>`).join('')
+                ? listaProjetos.map(p => `<span class="tag-item">${p.nome} <button onclick="removerProjeto('${p.id}')">×</button></span>`).join('')
                 : '<span style="color: var(--text-muted); font-size: 13px;">Nenhum projeto cadastrado.</span>';
         }
 
@@ -1921,33 +2232,29 @@
             const selCalEq = document.getElementById('filtroCalEquipe');
             const selCalProj = document.getElementById('filtroCalProjeto');
 
-            const valEq = selColabEq.value;
-            const valProj = selColabProj.value;
-            const valCalEq = selCalEq.value;
-            const valCalProj = selCalProj.value;
+            const [v1, v2, v3, v4] = [selColabEq.value, selColabProj.value, selCalEq.value, selCalProj.value];
 
             selColabEq.innerHTML = '<option value="" disabled selected>Selecione...</option>' +
                 listaEquipes.map(e => `<option value="${e.nome}">${e.nome}</option>`).join('');
             selColabProj.innerHTML = '<option value="" disabled selected>Selecione...</option>' +
                 listaProjetos.map(p => `<option value="${p.nome}">${p.nome}</option>`).join('');
-
             selCalEq.innerHTML = '<option value="">Todas as Equipes</option>' +
                 listaEquipes.map(e => `<option value="${e.nome}">${e.nome}</option>`).join('');
             selCalProj.innerHTML = '<option value="">Todos os Projetos</option>' +
                 listaProjetos.map(p => `<option value="${p.nome}">${p.nome}</option>`).join('');
 
-            if (valEq) selColabEq.value = valEq;
-            if (valProj) selColabProj.value = valProj;
-            if (valCalEq) selCalEq.value = valCalEq;
-            if (valCalProj) selCalProj.value = valCalProj;
+            if (v1) selColabEq.value = v1;
+            if (v2) selColabProj.value = v2;
+            if (v3) selCalEq.value = v3;
+            if (v4) selCalProj.value = v4;
         }
 
         document.getElementById('formColaborador').addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = document.getElementById('colabEmail').value.trim().toLowerCase();
-
-            const duplicado = listaColaboradores.find(c => c.email.toLowerCase() === email && c.id !== idColabEdicao);
-            if (duplicado) return alert("Já existe um colaborador cadastrado com este e-mail.");
+            if (listaColaboradores.find(c => c.email.toLowerCase() === email && c.id !== idColabEdicao)) {
+                return alert("Já existe um colaborador cadastrado com este e-mail.");
+            }
 
             loading.style.display = 'flex';
             const dados = {
@@ -1960,17 +2267,11 @@
             };
 
             try {
-                if (idColabEdicao) {
-                    await updateDoc(doc(db, "ferias_colaboradores", idColabEdicao), dados);
-                } else {
-                    await addDoc(colColaboradores, dados);
-                }
+                if (idColabEdicao) await updateDoc(doc(db, "ferias_colaboradores", idColabEdicao), dados);
+                else await addDoc(colColaboradores, dados);
                 cancelarEdicaoColab();
-            } catch (err) {
-                alert("Erro ao salvar colaborador: " + err.message);
-            } finally {
-                loading.style.display = 'none';
-            }
+            } catch (err) { alert("Erro ao salvar colaborador: " + err.message); }
+            finally { loading.style.display = 'none'; }
         });
 
         window.editarColab = (id) => {
@@ -1998,8 +2299,9 @@
         };
 
         window.excluirColab = async (id) => {
-            if (!confirm("Remover este colaborador? Ele perderá acesso ao sistema.")) return;
-            await deleteDoc(doc(db, "ferias_colaboradores", id));
+            if (confirm("Remover este colaborador? Ele perderá acesso ao sistema.")) {
+                await deleteDoc(doc(db, "ferias_colaboradores", id));
+            }
         };
 
         function renderizarTabelaColaboradores() {
@@ -2019,8 +2321,8 @@
                     <td><span class="badge ${c.perfil === 'admin' ? 'badge-pendente' : 'badge-aprovado'}">${c.perfil === 'admin' ? 'Admin' : 'Analista'}</span></td>
                     <td>
                         <div class="acoes-container">
-                            <button class="btn-icone icone-editar" onclick="editarColab('${c.id}')" title="Editar">✏️</button>
-                            <button class="btn-icone icone-excluir" onclick="excluirColab('${c.id}')" title="Excluir">🗑️</button>
+                            <button class="btn-icone" onclick="editarColab('${c.id}')" title="Editar">✏️</button>
+                            <button class="btn-icone" onclick="excluirColab('${c.id}')" title="Excluir">🗑️</button>
                         </div>
                     </td>
                 </tr>
