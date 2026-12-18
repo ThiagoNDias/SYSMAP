@@ -350,7 +350,7 @@
 
         .campo {
             flex: 1;
-            min-width: 210px;
+            min-width: 190px;
             display: flex;
             flex-direction: column;
         }
@@ -379,7 +379,7 @@
             outline: none;
             border-color: var(--claro-red);
         }
-        input:disabled, select:disabled { opacity: 0.7; cursor: not-allowed; }
+        input:disabled, select:disabled { opacity: 0.78; cursor: not-allowed; }
 
         /* Botões */
         .grupo-botoes { display: flex; gap: 15px; margin-top: 15px; flex-wrap: wrap; }
@@ -588,6 +588,7 @@
         .regra-item { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
         .regra-ok { color: var(--verde-claro); font-weight: 600; }
         .regra-erro { color: var(--danger-color); font-weight: 600; }
+        .regra-aviso { color: var(--import-color); font-weight: 600; }
 
         .alerta-conflito {
             background-color: rgba(220, 53, 69, 0.12);
@@ -875,6 +876,10 @@
                             <label>Quantidade de Dias</label>
                             <input type="text" id="feriasQtdDias" disabled value="0 dias">
                         </div>
+                        <div class="campo">
+                            <label>Dias Restantes no Período</label>
+                            <input type="text" id="feriasDiasRestantes" disabled value="30 dias" style="font-weight: bold;">
+                        </div>
                     </div>
 
                     <div class="linha-formulario" style="align-items: center;">
@@ -1119,7 +1124,7 @@
             </div>
         </div>
 
-        <div class="rodape-versao">Agendamento de Férias • /SYSMAP/ferias • v01.01.000</div>
+        <div class="rodape-versao">Agendamento de Férias • /SYSMAP/ferias • v01.03.000</div>
     </div>
 
     <script type="module">
@@ -1258,7 +1263,7 @@
             };
         }
 
-        // Regra CLT Art. 134 § 3º: Vedado iniciar férias no período de 2 dias que antecede feriado ou DSR (sábado/domingo)
+        // Regra CLT Art. 134 § 3º (Aviso informativo, sem bloquear solicitação)
         function verificarRegraCLTInicio(isoInicio) {
             const dt = new Date(isoInicio + "T00:00:00");
             const diaSemana = dt.getDay(); // 0=Dom, 4=Qui, 5=Sex, 6=Sab
@@ -1266,7 +1271,7 @@
                 const nomes = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
                 return {
                     valido: false,
-                    motivo: `Regra CLT: Não é permitido iniciar férias na ${nomes[diaSemana]} (até 2 dias antes do fim de semana/DSR).`
+                    motivo: `Aviso CLT: O início cai na ${nomes[diaSemana]} (até 2 dias antes do fim de semana/DSR). Verifique se há restrição com o RH.`
                 };
             }
 
@@ -1279,7 +1284,7 @@
                     const msgOffset = offset === 0 ? "no próprio feriado" : `a ${offset} dia(s) do feriado`;
                     return {
                         valido: false,
-                        motivo: `Regra CLT: Não é permitido iniciar férias ${msgOffset} de ${feriados[checkISO]} (${formatarBR(checkISO)}).`
+                        motivo: `Aviso CLT: O início cai ${msgOffset} de ${feriados[checkISO]} (${formatarBR(checkISO)}). Verifique se há restrição com o RH.`
                     };
                 }
             }
@@ -1441,6 +1446,9 @@
             if (visaoCalendario === 'mensal') renderizarCalendario();
             else renderizarGanttAnual();
             renderizarMinhasFerias();
+            if (document.getElementById('painelSolicitacao').style.display !== 'none') {
+                validarFormularioFerias();
+            }
             if (ehAdmin()) {
                 renderizarAprovacoes();
                 renderizarTabelaColaboradores();
@@ -1462,7 +1470,6 @@
                 periodos.forEach(p => {
                     const limiteDt = new Date(p.limiteConcessivoISO + "T00:00:00");
                     const diffDias = Math.ceil((limiteDt - hoje) / (1000 * 60 * 60 * 24));
-                    // Verifica períodos já vencidos (até -30 dias) ou vencendo em até 90 dias
                     if (diffDias <= 90 && diffDias >= -30) {
                         const sols = listaSolicitacoes.filter(s =>
                             s.colaboradorId === colab.id &&
@@ -1883,6 +1890,7 @@
             const textoConf = document.getElementById('textoConflito');
             const chkCiente = document.getElementById('chkCienteConflito');
             const chkAbono = document.getElementById('chkAbonoPecuniario');
+            const inputDiasRestantes = document.getElementById('feriasDiasRestantes');
 
             const periodo = document.getElementById('feriasPeriodoAquisitivo').value;
             const ini = document.getElementById('feriasInicio').value;
@@ -1903,8 +1911,15 @@
                 chkAbono.disabled = false;
             }
 
+            const usandoAbono = chkAbono.checked;
+            const metaDescanso = usandoAbono ? 20 : 30;
+            const diasJaAgendados = existentes.reduce((acc, s) => acc + s.dias, 0);
+            const saldoAntes = Math.max(0, metaDescanso - diasJaAgendados);
+
             if (!ini || !fim) {
                 document.getElementById('feriasQtdDias').value = '0 dias';
+                inputDiasRestantes.value = `${saldoAntes} dias disponíveis`;
+                inputDiasRestantes.style.color = saldoAntes > 0 ? 'var(--verde-claro)' : 'var(--text-muted)';
                 listaVal.innerHTML = '<span style="color: var(--text-muted);">Informe a data de início e término para validar as regras.</span>';
                 alertaConf.style.display = 'none';
                 btnEnviar.disabled = true;
@@ -1915,34 +1930,45 @@
             const dias = calcularDiasInclusivos(ini, fim);
             document.getElementById('feriasQtdDias').value = dias > 0 ? `${dias} dias` : 'Inválido';
 
+            const qtdJaAgendada = existentes.length;
+            const totalComNovo = diasJaAgendados + Math.max(0, dias);
+            const saldoRestante = metaDescanso - totalComNovo;
+
+            // Atualiza o campo "Dias Restantes no Período" em tempo real
+            if (dias <= 0) {
+                inputDiasRestantes.value = `${saldoAntes} dias disponíveis`;
+                inputDiasRestantes.style.color = 'var(--text-muted)';
+            } else if (saldoRestante < 0) {
+                inputDiasRestantes.value = `Excede em ${Math.abs(saldoRestante)} dia(s)`;
+                inputDiasRestantes.style.color = 'var(--danger-color)';
+            } else {
+                inputDiasRestantes.value = `${saldoRestante} dias (de ${saldoAntes} disponíveis)`;
+                inputDiasRestantes.style.color = 'var(--verde-claro)';
+            }
+
             const sobrepoeProprias = listaSolicitacoes.some(s =>
                 s.colaboradorId === colaboradorAtual.id &&
                 s.status !== 'recusado' &&
                 datasSeSobrepoem(ini, fim, s.dataInicio, s.dataFim)
             );
 
-            const usandoAbono = chkAbono.checked;
-            const metaDescanso = usandoAbono ? 20 : 30;
-            const diasJaAgendados = existentes.reduce((acc, s) => acc + s.dias, 0);
-            const qtdJaAgendada = existentes.length;
-            const totalComNovo = diasJaAgendados + dias;
-            const saldoRestante = metaDescanso - totalComNovo;
             const novoNumeroPeriodo = qtdJaAgendada + 1;
             const todosOsPeriodos = [...existentes.map(e => e.dias), dias];
             const jaTemPeriodo14 = todosOsPeriodos.some(d => d >= 14);
 
             const erros = [];
+            const avisos = [];
             const checks = [];
 
             // 1. Datas válidas + sobreposição própria
             if (dias <= 0) erros.push("A data de término deve ser igual ou posterior à data de início.");
             if (sobrepoeProprias) erros.push("Você já possui um período de férias solicitado/aprovado nestas datas.");
 
-            // 2. Regra CLT 2 dias antes de feriado ou DSR
+            // 2. Regra CLT 2 dias antes de feriado ou DSR (apenas aviso)
             if (dias > 0) {
                 const clt = verificarRegraCLTInicio(ini);
                 if (clt.valido) checks.push(clt.motivo);
-                else erros.push(clt.motivo);
+                else avisos.push(clt.motivo);
             }
 
             // 3. Mínimo de 7 dias
@@ -1955,7 +1981,7 @@
 
             // 5. Soma de 30 dias (ou 20 + 10 abono)
             if (totalComNovo > metaDescanso) {
-                erros.push(`A soma ultrapassa o limite de ${metaDescanso} dias de descanso${usandoAbono ? ' (com abono de 10 dias)' : ''}. Saldo disponível: ${Math.max(0, metaDescanso - diasJaAgendados)} dias.`);
+                erros.push(`A soma ultrapassa o limite de ${metaDescanso} dias de descanso${usandoAbono ? ' (com abono de 10 dias)' : ''}. Saldo disponível: ${saldoAntes} dias.`);
             } else if (novoNumeroPeriodo === 3 && saldoRestante !== 0) {
                 erros.push(`Como este é o 3º e último período permitido, ele deve completar exatamente ${metaDescanso} dias (faltariam ${saldoRestante} dias).`);
             } else if (saldoRestante > 0 && saldoRestante < 7) {
@@ -1966,15 +1992,16 @@
 
             // 6. Ao menos um período de 14 dias
             if (jaTemPeriodo14) {
-    checks.push("Regra de ao menos um período de 14 dias ou mais atendida.");
-} else if (novoNumeroPeriodo === 3 || saldoRestante < 14) {
-    erros.push(`É obrigatório ter ao menos um período de 14 dias no ciclo ${periodo}. Com este agendamento restariam apenas ${saldoRestante} dias.`);
-} else {
-    checks.push(`Ainda é possível agendar um período de 14+ dias com o saldo restante (${saldoRestante} dias).`);
-}
+                checks.push("Regra de ao menos um período de 14 dias ou mais atendida.");
+            } else if (novoNumeroPeriodo === 3 || saldoRestante < 14) {
+                erros.push(`É obrigatório ter ao menos um período de 14 dias no ciclo ${periodo}. Com este agendamento restariam apenas ${saldoRestante} dias.`);
+            } else {
+                checks.push(`Ainda é possível agendar um período de 14+ dias com o saldo restante (${saldoRestante} dias).`);
+            }
 
             listaVal.innerHTML =
                 erros.map(e => `<div class="regra-item regra-erro">❌ ${e}</div>`).join('') +
+                avisos.map(a => `<div class="regra-item regra-aviso">⚠️ ${a}</div>`).join('') +
                 checks.map(c => `<div class="regra-item regra-ok">✅ ${c}</div>`).join('');
 
             // Conflito com outros analistas
