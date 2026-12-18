@@ -28,6 +28,7 @@
             --feriado-bg: rgba(253, 126, 20, 0.14);
             --feriado-text: #d96200;
             --hoje-bg: rgba(218, 41, 28, 0.08);
+            --preview-bg: rgba(23, 162, 184, 0.15);
         }
 
         body.dark-mode {
@@ -48,6 +49,7 @@
             --feriado-bg: rgba(255, 152, 63, 0.16);
             --feriado-text: #ffb169;
             --hoje-bg: rgba(218, 41, 28, 0.18);
+            --preview-bg: rgba(59, 200, 221, 0.18);
         }
 
         /* Estilos Gerais */
@@ -550,6 +552,10 @@
         .cal-celula.fim-de-semana { background-color: rgba(128, 128, 128, 0.06); }
         .cal-celula.eh-hoje { background-color: var(--hoje-bg); box-shadow: inset 0 0 0 2px var(--claro-red); }
         .cal-celula.eh-feriado { background-color: var(--feriado-bg); }
+        .cal-celula.selecionado-preview {
+            background-color: var(--preview-bg);
+            box-shadow: inset 0 0 0 2px var(--template-color);
+        }
 
         .cal-numero { font-weight: bold; font-size: 13px; }
         .tag-feriado {
@@ -576,6 +582,11 @@
         .evento-aprovado { background-color: var(--excel-color); }
         .evento-pendente { background-color: var(--edit-color); }
         .evento-conflito { border: 1.5px solid #ffeb3b; background-color: var(--claro-red); }
+        .evento-preview {
+            background-color: var(--template-color);
+            color: #fff;
+            border: 1.5px dashed rgba(255, 255, 255, 0.9);
+        }
 
         /* Visão Anual (Gantt) */
         .gantt-container { overflow-x: auto; }
@@ -996,8 +1007,9 @@
                     <span class="legenda-item"><span class="legenda-cor" style="background: var(--excel-color);"></span> Aprovadas</span>
                     <span class="legenda-item"><span class="legenda-cor" style="background: var(--edit-color);"></span> Pendentes</span>
                     <span class="legenda-item"><span class="legenda-cor" style="background: var(--claro-red); border: 1px solid #ffeb3b;"></span> Com Conflito</span>
+                    <span class="legenda-item"><span class="legenda-cor" style="background: var(--template-color); border: 1px dashed #fff;"></span> Sua Seleção</span>
                     <span class="legenda-item"><span class="legenda-cor" style="background: var(--feriado-bg); border: 1px solid var(--feriado-text);"></span> Feriado Nacional</span>
-                    <span id="dicaCalendario" style="color: var(--text-muted); margin-left: auto; font-style: italic;">💡 Dica: clique em um dia no calendário para iniciar uma solicitação.</span>
+                    <span id="dicaCalendario" style="color: var(--text-muted); margin-left: auto; font-style: italic;">💡 Clique no dia de início e depois no dia de término.</span>
                 </div>
 
                 <!-- Visão Mensal -->
@@ -1161,7 +1173,7 @@
             </div>
         </div>
 
-        <div class="rodape-versao">Agendamento de Férias • /SYSMAP/ferias • v01.04.000</div>
+        <div class="rodape-versao">Agendamento de Férias • /SYSMAP/ferias • v01.05.000</div>
     </div>
 
     <script type="module">
@@ -1773,6 +1785,12 @@
                 ...obterFeriadosNacionais(ano + 1)
             };
 
+            // Verifica se há seleção em andamento no formulário para mostrar preview visual
+            const painelAberto = document.getElementById('painelSolicitacao').style.display !== 'none';
+            const previewIni = painelAberto && colaboradorAtual ? document.getElementById('feriasInicio').value : '';
+            const previewFim = painelAberto && colaboradorAtual ? document.getElementById('feriasFim').value : '';
+            const primeiroNomeLogado = colaboradorAtual ? (colaboradorAtual.nome || '').split(' ')[0] : '';
+
             const solicitacoesVisiveis = obterSolicitacoesFiltradasCalendario();
             const diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
             let html = diasSemana.map(d => `<div class="cal-dia-semana">${d}</div>`).join('');
@@ -1789,6 +1807,21 @@
                 const feriadoNome = feriadosAno[iso];
                 const ehHoje = iso === hojeISO;
 
+                // Lógica de destaque da pré-seleção do usuário
+                let noPreview = false;
+                let textoPreview = '';
+                if (previewIni) {
+                    if (previewFim && previewFim >= previewIni) {
+                        if (iso >= previewIni && iso <= previewFim) {
+                            noPreview = true;
+                            textoPreview = `📝 ${primeiroNomeLogado} (Selecionado)`;
+                        }
+                    } else if (iso === previewIni) {
+                        noPreview = true;
+                        textoPreview = `📍 ${primeiroNomeLogado} (Início)`;
+                    }
+                }
+
                 const eventosDia = solicitacoesVisiveis.filter(s => iso >= s.dataInicio && iso <= s.dataFim);
 
                 let classes = ['cal-celula'];
@@ -1796,10 +1829,18 @@
                 if (fds) classes.push('fim-de-semana');
                 if (feriadoNome) classes.push('eh-feriado');
                 if (ehHoje) classes.push('eh-hoje');
+                if (noPreview) classes.push('selecionado-preview');
 
                 let eventosHtml = '';
                 if (feriadoNome) {
                     eventosHtml += `<div class="tag-feriado" title="Feriado Nacional: ${feriadoNome}">🇧🇷 ${feriadoNome}</div>`;
+                }
+
+                if (noPreview) {
+                    const tipPreview = previewFim && previewFim >= previewIni
+                        ? `Sua seleção: ${formatarBR(previewIni)} a ${formatarBR(previewFim)}`
+                        : `Data de início selecionada: ${formatarBR(previewIni)} — clique na data de término`;
+                    eventosHtml += `<div class="evento-ferias evento-preview" title="${tipPreview}">${textoPreview}</div>`;
                 }
 
                 eventosDia.forEach(ev => {
@@ -1891,6 +1932,7 @@
                     inputIni.value = iso;
                 }
                 validarFormularioFerias();
+                renderizarCalendario();
             }
         };
 
@@ -1990,16 +2032,23 @@
             if (dataInicialSugerida) document.getElementById('feriasInicio').value = dataInicialSugerida;
 
             document.getElementById('painelSolicitacao').style.display = 'block';
-            document.getElementById('painelSolicitacao').scrollIntoView({ behavior: 'smooth' });
             validarFormularioFerias();
+            if (visaoCalendario === 'mensal') renderizarCalendario();
         };
 
         window.fecharFormularioFerias = () => {
             document.getElementById('painelSolicitacao').style.display = 'none';
+            document.getElementById('formFerias').reset();
+            if (visaoCalendario === 'mensal') renderizarCalendario();
         };
 
         ['feriasPeriodoAquisitivo', 'feriasInicio', 'feriasFim', 'chkAbonoPecuniario', 'chkCienteConflito'].forEach(id => {
-            document.getElementById(id).addEventListener('change', validarFormularioFerias);
+            document.getElementById(id).addEventListener('change', () => {
+                validarFormularioFerias();
+                if ((id === 'feriasInicio' || id === 'feriasFim') && visaoCalendario === 'mensal') {
+                    renderizarCalendario();
+                }
+            });
         });
 
         function validarFormularioFerias() {
@@ -2039,7 +2088,9 @@
                 document.getElementById('feriasQtdDias').value = '0 dias';
                 inputDiasRestantes.value = `${saldoAntes} dias disponíveis`;
                 inputDiasRestantes.style.color = saldoAntes > 0 ? 'var(--verde-claro)' : 'var(--text-muted)';
-                let msgInicial = '<span style="color: var(--text-muted);">Informe a data de início e término para validar as regras.</span>';
+                let msgInicial = ini
+                    ? `<span style="color: var(--template-color); font-weight: 600;">📍 Início selecionado (${formatarBR(ini)}). Agora clique na data de término no calendário.</span>`
+                    : '<span style="color: var(--text-muted);">Informe a data de início e término para validar as regras.</span>';
                 if (ehContratacaoParcial(colaboradorAtual)) {
                     msgInicial = `<div class="regra-item regra-aviso">⚠️ Sua data de contratação está apenas com Mês/Ano (${formatarContratacaoBR(colaboradorAtual)}). Atualize o dia exato assim que possível.</div>` + msgInicial;
                 }
