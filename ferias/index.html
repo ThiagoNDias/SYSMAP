@@ -101,7 +101,7 @@
             font-size: 13px;
         }
 
-        /* Banner Alerta Férias Vencendo */
+        /* Banner Alerta Férias Vencendo / Datas Parciais */
         .banner-alerta {
             position: fixed;
             top: 0;
@@ -120,6 +120,7 @@
             font-size: 13px;
             font-weight: 600;
             gap: 12px;
+            flex-wrap: wrap;
         }
         .banner-alerta button {
             background: #222;
@@ -381,6 +382,34 @@
         }
         input:disabled, select:disabled { opacity: 0.78; cursor: not-allowed; }
 
+        /* Caixa Multi-Seleção (Equipes / Projetos) */
+        .multi-select-box {
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: var(--input-bg);
+            padding: 10px;
+            max-height: 130px;
+            overflow-y: auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+        }
+        .multi-select-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: normal;
+            color: var(--text-color);
+            cursor: pointer;
+            margin: 0;
+        }
+        .multi-select-item input {
+            width: auto;
+            cursor: pointer;
+            margin: 0;
+        }
+
         /* Botões */
         .grupo-botoes { display: flex; gap: 15px; margin-top: 15px; flex-wrap: wrap; }
         button { font-family: inherit; }
@@ -627,6 +656,7 @@
         .badge-abono { background: rgba(23, 162, 184, 0.2); color: var(--template-color); margin-top: 4px; }
         .badge-conflito { background: var(--danger-color); color: #fff; margin-top: 4px; }
         .badge-conflito-geral { background: var(--import-color); color: #fff; margin-top: 4px; }
+        .badge-aviso-data { background: rgba(253, 126, 20, 0.2); color: var(--import-color); margin-top: 4px; text-transform: none; }
 
         /* Tabelas */
         .tabela-container { overflow-x: auto; }
@@ -751,7 +781,7 @@
         </p>
     </div>
 
-    <!-- Banner de Alerta: Férias Vencendo (< 90 dias) -->
+    <!-- Banner de Alerta: Férias Vencendo (< 90 dias) / Datas de Contratação Parciais -->
     <div id="bannerVencimento" class="banner-alerta">
         <span id="textoBannerVencimento"></span>
         <button type="button" onclick="document.getElementById('bannerVencimento').style.display='none'">Fechar</button>
@@ -854,7 +884,7 @@
                             <input type="text" id="feriasColaboradorNome" disabled>
                         </div>
                         <div class="campo">
-                            <label>Equipe / Projeto</label>
+                            <label>Equipes / Projetos</label>
                             <input type="text" id="feriasEquipeProjeto" disabled>
                         </div>
                         <div class="campo">
@@ -1020,7 +1050,7 @@
                         <thead>
                             <tr>
                                 <th>Colaborador</th>
-                                <th>Equipe / Projeto</th>
+                                <th>Equipes / Projetos</th>
                                 <th>Per. Aquisitivo</th>
                                 <th>Período (Dias)</th>
                                 <th>Análise de Conflito</th>
@@ -1074,20 +1104,6 @@
                             <input type="email" id="colabEmail" placeholder="exemplo@gmail.com" required>
                         </div>
                         <div class="campo">
-                            <label for="colabContratacao">Data de Contratação *</label>
-                            <input type="date" id="colabContratacao" required>
-                        </div>
-                    </div>
-                    <div class="linha-formulario">
-                        <div class="campo">
-                            <label for="colabEquipe">Equipe *</label>
-                            <select id="colabEquipe" required></select>
-                        </div>
-                        <div class="campo">
-                            <label for="colabProjeto">Projeto *</label>
-                            <select id="colabProjeto" required></select>
-                        </div>
-                        <div class="campo">
                             <label for="colabPerfil">Perfil de Acesso *</label>
                             <select id="colabPerfil" required>
                                 <option value="analista">Analista (Apenas solicita próprias férias)</option>
@@ -1095,6 +1111,27 @@
                             </select>
                         </div>
                     </div>
+
+                    <div class="linha-formulario">
+                        <div class="campo">
+                            <label id="lblColabContratacao" for="colabContratacao">Data de Contratação *</label>
+                            <input type="date" id="colabContratacao" required>
+                            <input type="month" id="colabContratacaoMesAno" style="display: none;">
+                            <label class="checkbox-linha" style="font-size: 12px; color: var(--import-color); margin-top: 6px;">
+                                <input type="checkbox" id="chkContratacaoParcial">
+                                Informar apenas Mês e Ano (manterá alerta para atualizar depois)
+                            </label>
+                        </div>
+                        <div class="campo">
+                            <label>Equipes (selecione uma ou mais) *</label>
+                            <div id="colabEquipesBox" class="multi-select-box"></div>
+                        </div>
+                        <div class="campo">
+                            <label>Projetos (selecione um ou mais) *</label>
+                            <div id="colabProjetosBox" class="multi-select-box"></div>
+                        </div>
+                    </div>
+
                     <div class="grupo-botoes">
                         <button type="button" class="btn-cancelar" id="btnCancelarEdicaoColab" style="display: none;" onclick="cancelarEdicaoColab()">Cancelar Edição</button>
                         <button type="submit" class="btn-salvar" id="btnSalvarColab">Salvar Colaborador</button>
@@ -1112,8 +1149,8 @@
                                 <th>Nome</th>
                                 <th>E-mail</th>
                                 <th>Contratação</th>
-                                <th>Equipe</th>
-                                <th>Projeto</th>
+                                <th>Equipes</th>
+                                <th>Projetos</th>
                                 <th>Perfil</th>
                                 <th style="text-align: center;">Ações</th>
                             </tr>
@@ -1124,7 +1161,7 @@
             </div>
         </div>
 
-        <div class="rodape-versao">Agendamento de Férias • /SYSMAP/ferias • v01.03.000</div>
+        <div class="rodape-versao">Agendamento de Férias • /SYSMAP/ferias • v01.04.000</div>
     </div>
 
     <script type="module">
@@ -1208,6 +1245,37 @@
         const telaLogin = document.getElementById('telaLogin');
         const telaAcessoNegado = document.getElementById('telaAcessoNegado');
         const appContent = document.getElementById('appContent');
+
+        // -----------------------------------------------------------
+        // HELPERS PARA MÚLTIPLAS EQUIPES / PROJETOS (COMPATÍVEL COM DADOS ANTIGOS)
+        // -----------------------------------------------------------
+        function getEquipesLista(obj) {
+            if (!obj) return [];
+            if (Array.isArray(obj.equipes) && obj.equipes.length > 0) return obj.equipes;
+            if (obj.equipe) return [obj.equipe];
+            return [];
+        }
+
+        function getProjetosLista(obj) {
+            if (!obj) return [];
+            if (Array.isArray(obj.projetos) && obj.projetos.length > 0) return obj.projetos;
+            if (obj.projeto) return [obj.projeto];
+            return [];
+        }
+
+        function ehContratacaoParcial(colab) {
+            if (!colab || !colab.dataContratacao) return false;
+            return Boolean(colab.contratacaoParcial) || colab.dataContratacao.length === 7;
+        }
+
+        function formatarContratacaoBR(colab) {
+            if (!colab || !colab.dataContratacao) return '-';
+            if (ehContratacaoParcial(colab)) {
+                const [y, m] = colab.dataContratacao.split('-');
+                return `${m}/${y}`;
+            }
+            return formatarBR(colab.dataContratacao);
+        }
 
         // -----------------------------------------------------------
         // FERIADOS NACIONAIS DO BRASIL (FIXOS + MÓVEIS)
@@ -1296,8 +1364,9 @@
         // -----------------------------------------------------------
         function formatarBR(iso) {
             if (!iso) return '-';
-            const [y, m, d] = iso.split('-');
-            return `${d}/${m}/${y}`;
+            const partes = iso.split('-');
+            if (partes.length === 2) return `${partes[1]}/${partes[0]}`;
+            return `${partes[2]}/${partes[1]}/${partes[0]}`;
         }
 
         function calcularDiasInclusivos(isoInicio, isoFim) {
@@ -1307,19 +1376,31 @@
             return Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1;
         }
 
-        function gerarPeriodosAquisitivos(dataContratacaoISO) {
+        function gerarPeriodosAquisitivos(dataContratacaoISO, isParcial = false) {
             if (!dataContratacaoISO) return [];
-            const [anoC, mesC, diaC] = dataContratacaoISO.split('-').map(Number);
+            const partes = dataContratacaoISO.split('-').map(Number);
+            const anoC = partes[0];
+            const mesC = partes[1];
+            const diaC = partes[2] || 1;
             const anoAtual = new Date().getFullYear();
             const periodos = [];
+
             for (let ano = anoC; ano <= anoAtual + 1; ano++) {
-                const inicio = `${String(diaC).padStart(2,'0')}/${String(mesC).padStart(2,'0')}/${ano}`;
-                const fim = `${String(diaC).padStart(2,'0')}/${String(mesC).padStart(2,'0')}/${ano + 1}`;
+                const inicio = isParcial
+                    ? `${String(mesC).padStart(2,'0')}/${ano}`
+                    : `${String(diaC).padStart(2,'0')}/${String(mesC).padStart(2,'0')}/${ano}`;
+                const fim = isParcial
+                    ? `${String(mesC).padStart(2,'0')}/${ano + 1}`
+                    : `${String(diaC).padStart(2,'0')}/${String(mesC).padStart(2,'0')}/${ano + 1}`;
                 const limiteISO = `${ano + 2}-${String(mesC).padStart(2,'0')}-${String(diaC).padStart(2,'0')}`;
+                const limiteBR = isParcial
+                    ? `~${String(mesC).padStart(2,'0')}/${ano + 2}`
+                    : formatarBR(limiteISO);
+
                 periodos.push({
                     chave: `${ano}/${ano + 1}`,
-                    label: `${ano}/${ano + 1} (${inicio} a ${fim})`,
-                    limiteConcessivoBR: formatarBR(limiteISO),
+                    label: `${ano}/${ano + 1} (${inicio} a ${fim}${isParcial ? ' • dia pendente' : ''})`,
+                    limiteConcessivoBR: limiteBR,
                     limiteConcessivoISO: limiteISO
                 });
             }
@@ -1432,16 +1513,20 @@
             const admin = ehAdmin();
             document.getElementById('btnAbaAprovacoes').style.display = admin ? 'flex' : 'none';
             document.getElementById('btnAbaCadastros').style.display = admin ? 'flex' : 'none';
+
+            const projsStr = colaboradorAtual ? getProjetosLista(colaboradorAtual).join(', ') : '';
+            const eqsStr = colaboradorAtual ? getEquipesLista(colaboradorAtual).join(', ') : '';
+
             document.getElementById('userRoleBadge').textContent = admin
-                ? (colaboradorAtual ? `Admin • ${colaboradorAtual.projeto}` : 'Administrador')
-                : `${colaboradorAtual.equipe} • ${colaboradorAtual.projeto}`;
+                ? (colaboradorAtual ? `Admin • ${projsStr}` : 'Administrador')
+                : `${eqsStr} • ${projsStr}`;
 
             document.getElementById('btnAbrirSolicitacao').style.display = colaboradorAtual ? 'inline-block' : 'none';
         }
 
         function renderizarTudo() {
             if (!usuarioLogado || appContent.style.display === 'none') return;
-            verificarAlertasVencimento();
+            verificarAlertasTopo();
             renderizarCardsResumo();
             if (visaoCalendario === 'mensal') renderizarCalendario();
             else renderizarGanttAnual();
@@ -1456,17 +1541,23 @@
         }
 
         // -----------------------------------------------------------
-        // ALERTA DE FÉRIAS VENCENDO (< 90 DIAS DO LIMITE CONCESSIVO)
+        // ALERTAS NO TOPO: FÉRIAS VENCENDO (< 90 DIAS) + DATAS PARCIAIS
         // -----------------------------------------------------------
-        function verificarAlertasVencimento() {
+        function verificarAlertasTopo() {
             const hoje = new Date();
             hoje.setHours(0, 0, 0, 0);
             const alvoLista = ehAdmin() ? listaColaboradores : (colaboradorAtual ? [colaboradorAtual] : []);
-            const alertas = [];
+            const alertasVenc = [];
+            const alertasDataParcial = [];
 
             alvoLista.forEach(colab => {
                 if (!colab.dataContratacao) return;
-                const periodos = gerarPeriodosAquisitivos(colab.dataContratacao);
+                const parcial = ehContratacaoParcial(colab);
+                if (parcial) {
+                    alertasDataParcial.push(colab.nome);
+                }
+
+                const periodos = gerarPeriodosAquisitivos(colab.dataContratacao, parcial);
                 periodos.forEach(p => {
                     const limiteDt = new Date(p.limiteConcessivoISO + "T00:00:00");
                     const diffDias = Math.ceil((limiteDt - hoje) / (1000 * 60 * 60 * 24));
@@ -1480,17 +1571,28 @@
                         const metaDias = temAbono ? 20 : 30;
                         const agendados = sols.reduce((acc, s) => acc + s.dias, 0);
                         if (agendados < metaDias) {
-                            alertas.push(`${colab.nome} (ciclo ${p.chave} vence em ${p.limiteConcessivoBR} — faltam ${metaDias - agendados}d)`);
+                            alertasVenc.push(`${colab.nome} (ciclo ${p.chave} vence em ${p.limiteConcessivoBR} — faltam ${metaDias - agendados}d)`);
                         }
                     }
                 });
             });
 
+            const mensagens = [];
+            if (alertasVenc.length > 0) {
+                mensagens.push(`⚠️ Férias vencendo (< 90 dias): ${alertasVenc.join(' | ')}`);
+            }
+            if (alertasDataParcial.length > 0) {
+                if (ehAdmin()) {
+                    mensagens.push(`📅 Atualizar dia exato de contratação: ${alertasDataParcial.join(', ')}`);
+                } else {
+                    mensagens.push(`📅 Sua data de contratação está apenas com Mês/Ano — solicite ao administrador a atualização do dia exato.`);
+                }
+            }
+
             const banner = document.getElementById('bannerVencimento');
             const navbar = document.getElementById('navbarPrincipal');
-            if (alertas.length > 0) {
-                document.getElementById('textoBannerVencimento').textContent =
-                    `⚠️ Alerta de Férias Vencendo (< 90 dias): ${alertas.join(' | ')}`;
+            if (mensagens.length > 0) {
+                document.getElementById('textoBannerVencimento').textContent = mensagens.join('   •   ');
                 banner.style.display = 'flex';
                 navbar.style.marginTop = '55px';
             } else {
@@ -1526,9 +1628,11 @@
         };
 
         // -----------------------------------------------------------
-        // DETECÇÃO DE CONFLITOS
+        // DETECÇÃO DE CONFLITOS (MULTI-PROJETO)
         // -----------------------------------------------------------
-        function analisarConflitos(colaboradorId, projeto, dataInicio, dataFim, ignorarSolicitacaoId = null) {
+        function analisarConflitos(colaboradorId, projetosColab, dataInicio, dataFim, ignorarSolicitacaoId = null) {
+            const listaProjsA = (projetosColab || []).map(p => p.toLowerCase());
+
             const sobreposicoes = listaSolicitacoes.filter(s => {
                 if (s.status === 'recusado') return false;
                 if (ignorarSolicitacaoId && s.id === ignorarSolicitacaoId) return false;
@@ -1538,17 +1642,19 @@
 
             const detalhes = sobreposicoes.map(s => {
                 const colab = listaColaboradores.find(c => c.id === s.colaboradorId);
-                const projOutro = colab ? colab.projeto : (s.projeto || '');
-                const eqOutro = colab ? colab.equipe : (s.equipe || '');
-                const mesmoProjeto = projeto && projOutro && projeto.toLowerCase() === projOutro.toLowerCase();
+                const projsOutro = colab ? getProjetosLista(colab) : getProjetosLista(s);
+                const eqsOutro = colab ? getEquipesLista(colab) : getEquipesLista(s);
+
+                const projetosEmComum = projsOutro.filter(p => listaProjsA.includes(p.toLowerCase()));
                 return {
                     nome: colab ? colab.nome : s.colaboradorNome,
-                    projeto: projOutro,
-                    equipe: eqOutro,
+                    projetos: projsOutro,
+                    equipes: eqsOutro,
+                    projetosEmComum,
                     dataInicio: s.dataInicio,
                     dataFim: s.dataFim,
                     status: s.status,
-                    mesmoProjeto
+                    mesmoProjeto: projetosEmComum.length > 0
                 };
             });
 
@@ -1572,7 +1678,8 @@
                 return;
             }
 
-            const periodos = gerarPeriodosAquisitivos(colaboradorAtual.dataContratacao);
+            const parcial = ehContratacaoParcial(colaboradorAtual);
+            const periodos = gerarPeriodosAquisitivos(colaboradorAtual.dataContratacao, parcial);
             const periodoAtual = periodos[1] || periodos[0];
             const minhasNoPeriodo = listaSolicitacoes.filter(s =>
                 s.colaboradorId === colaboradorAtual.id &&
@@ -1585,11 +1692,15 @@
             const diasUsados = minhasNoPeriodo.reduce((acc, s) => acc + s.dias, 0);
             const saldo = Math.max(0, metaDias - diasUsados);
 
+            const eqsStr = getEquipesLista(colaboradorAtual).join(', ');
+            const projsStr = getProjetosLista(colaboradorAtual).join(', ');
+
             container.innerHTML = `
                 <div class="card-stat">
                     <div class="titulo">Contratação</div>
-                    <div class="valor">${formatarBR(colaboradorAtual.dataContratacao)}</div>
-                    <div class="sub">${colaboradorAtual.equipe} • ${colaboradorAtual.projeto}</div>
+                    <div class="valor">${formatarContratacaoBR(colaboradorAtual)}</div>
+                    ${parcial ? '<div class="sub" style="color: var(--import-color); font-weight: bold;">⚠️ Data parcial — atualizar dia exato</div>' : ''}
+                    <div class="sub">${eqsStr} • ${projsStr}</div>
                 </div>
                 <div class="card-stat">
                     <div class="titulo">Período Aquisitivo Ref.</div>
@@ -1640,10 +1751,10 @@
             return listaSolicitacoes.filter(s => {
                 if (s.status === 'recusado') return false;
                 const colab = listaColaboradores.find(c => c.id === s.colaboradorId);
-                const eq = colab ? colab.equipe : s.equipe;
-                const proj = colab ? colab.projeto : s.projeto;
-                if (filtroEq && eq !== filtroEq) return false;
-                if (filtroProj && proj !== filtroProj) return false;
+                const eqs = colab ? getEquipesLista(colab) : getEquipesLista(s);
+                const projs = colab ? getProjetosLista(colab) : getProjetosLista(s);
+                if (filtroEq && !eqs.includes(filtroEq)) return false;
+                if (filtroProj && !projs.includes(filtroProj)) return false;
                 return true;
             });
         }
@@ -1693,13 +1804,14 @@
 
                 eventosDia.forEach(ev => {
                     const colab = listaColaboradores.find(c => c.id === ev.colaboradorId);
-                    const proj = colab ? colab.projeto : ev.projeto;
-                    const conflito = analisarConflitos(ev.colaboradorId, proj, ev.dataInicio, ev.dataFim, ev.id);
+                    const projs = colab ? getProjetosLista(colab) : getProjetosLista(ev);
+                    const projsStr = projs.join(', ');
+                    const conflito = analisarConflitos(ev.colaboradorId, projs, ev.dataInicio, ev.dataFim, ev.id);
                     let classeEv = ev.status === 'aprovado' ? 'evento-aprovado' : 'evento-pendente';
                     if (conflito.temConflito) classeEv = 'evento-conflito';
                     const primeiroNome = (ev.colaboradorNome || '').split(' ')[0];
-                    const tooltip = `${ev.colaboradorNome} (${proj}) • ${formatarBR(ev.dataInicio)} a ${formatarBR(ev.dataFim)} [${ev.status.toUpperCase()}]${conflito.temConflito ? ' - COM CONFLITO' : ''}`;
-                    eventosHtml += `<div class="evento-ferias ${classeEv}" title="${tooltip}">${conflito.temConflito ? '⚠️ ' : ''}${primeiroNome} (${proj})</div>`;
+                    const tooltip = `${ev.colaboradorNome} (${projsStr}) • ${formatarBR(ev.dataInicio)} a ${formatarBR(ev.dataFim)} [${ev.status.toUpperCase()}]${conflito.temConflito ? ' - COM CONFLITO' : ''}`;
+                    eventosHtml += `<div class="evento-ferias ${classeEv}" title="${tooltip}">${conflito.temConflito ? '⚠️ ' : ''}${primeiroNome} (${projsStr})</div>`;
                 });
 
                 html += `
@@ -1722,19 +1834,20 @@
             const filtroProj = document.getElementById('filtroCalProjeto').value;
 
             const colabsFiltrados = listaColaboradores.filter(c => {
-                if (filtroEq && c.equipe !== filtroEq) return false;
-                if (filtroProj && c.projeto !== filtroProj) return false;
+                if (filtroEq && !getEquipesLista(c).includes(filtroEq)) return false;
+                if (filtroProj && !getProjetosLista(c).includes(filtroProj)) return false;
                 return true;
             });
 
-            let html = `<thead><tr><th style="text-align:left;">Colaborador (Projeto)</th>${meses.map(m => `<th>${m}</th>`).join('')}</tr></thead><tbody>`;
+            let html = `<thead><tr><th style="text-align:left;">Colaborador (Projetos)</th>${meses.map(m => `<th>${m}</th>`).join('')}</tr></thead><tbody>`;
 
             if (colabsFiltrados.length === 0) {
                 html += `<tr><td colspan="13" class="mensagem-vazia">Nenhum colaborador encontrado para os filtros selecionados.</td></tr>`;
             } else {
                 colabsFiltrados.forEach(c => {
+                    const projs = getProjetosLista(c);
                     const solsColab = listaSolicitacoes.filter(s => s.colaboradorId === c.id && s.status !== 'recusado');
-                    html += `<tr><td class="gantt-nome">${c.nome}<br><span style="font-size:11px; color:var(--text-muted); font-weight:normal;">${c.projeto}</span></td>`;
+                    html += `<tr><td class="gantt-nome">${c.nome}<br><span style="font-size:11px; color:var(--text-muted); font-weight:normal;">${projs.join(', ')}</span></td>`;
 
                     for (let m = 0; m < 12; m++) {
                         const iniMes = `${anoGantt}-${String(m + 1).padStart(2, '0')}-01`;
@@ -1742,7 +1855,7 @@
                         const noMes = solsColab.filter(s => datasSeSobrepoem(s.dataInicio, s.dataFim, iniMes, fimMes));
 
                         const pills = noMes.map(s => {
-                            const conflito = analisarConflitos(s.colaboradorId, c.projeto, s.dataInicio, s.dataFim, s.id);
+                            const conflito = analisarConflitos(s.colaboradorId, projs, s.dataInicio, s.dataFim, s.id);
                             let cls = s.status === 'aprovado' ? 'evento-aprovado' : 'evento-pendente';
                             if (conflito.temConflito) cls = 'evento-conflito';
                             const dIni = s.dataInicio.split('-')[2];
@@ -1788,10 +1901,13 @@
             const lista = obterSolicitacoesFiltradasCalendario();
             if (lista.length === 0) return alert("Não há férias para exportar com os filtros atuais.");
 
-            let csv = "\uFEFFColaborador;Equipe;Projeto;Período Aquisitivo;Início;Término;Dias;Abono (10d);Status;Observação\n";
+            let csv = "\uFEFFColaborador;Equipes;Projetos;Período Aquisitivo;Início;Término;Dias;Abono (10d);Status;Observação\n";
             lista.forEach(s => {
+                const colab = listaColaboradores.find(c => c.id === s.colaboradorId);
+                const eqs = (colab ? getEquipesLista(colab) : getEquipesLista(s)).join(', ');
+                const projs = (colab ? getProjetosLista(colab) : getProjetosLista(s)).join(', ');
                 const clean = (t) => (t || '').replace(/"/g, '""').replace(/(\r\n|\n|\r)/gm, " ");
-                csv += `"${clean(s.colaboradorNome)}";"${clean(s.equipe)}";"${clean(s.projeto)}";"${s.periodoAquisitivo}";"${formatarBR(s.dataInicio)}";"${formatarBR(s.dataFim)}";"${s.dias}";"${s.abonoPecuniario ? 'Sim' : 'Não'}";"${s.status.toUpperCase()}";"${clean(s.observacao)}"\n`;
+                csv += `"${clean(s.colaboradorNome)}";"${clean(eqs)}";"${clean(projs)}";"${s.periodoAquisitivo}";"${formatarBR(s.dataInicio)}";"${formatarBR(s.dataFim)}";"${s.dias}";"${s.abonoPecuniario ? 'Sim' : 'Não'}";"${s.status.toUpperCase()}";"${clean(s.observacao)}"\n`;
             });
 
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1818,7 +1934,7 @@
                 <thead style="background-color:#f3f2f1;">
                     <tr style="text-align:left;">
                         <th style="border:1px solid #edebe9; padding:8px;">Colaborador</th>
-                        <th style="border:1px solid #edebe9; padding:8px;">Projeto</th>
+                        <th style="border:1px solid #edebe9; padding:8px;">Projetos</th>
                         <th style="border:1px solid #edebe9; padding:8px;">Período</th>
                         <th style="border:1px solid #edebe9; padding:8px;">Dias</th>
                         <th style="border:1px solid #edebe9; padding:8px;">Status</th>
@@ -1826,9 +1942,11 @@
                 </thead><tbody>`;
 
             lista.forEach(s => {
+                const colab = listaColaboradores.find(c => c.id === s.colaboradorId);
+                const projs = (colab ? getProjetosLista(colab) : getProjetosLista(s)).join(', ');
                 html += `<tr>
                     <td style="border:1px solid #edebe9; padding:8px;">${s.colaboradorNome}</td>
-                    <td style="border:1px solid #edebe9; padding:8px;">${s.projeto}</td>
+                    <td style="border:1px solid #edebe9; padding:8px;">${projs}</td>
                     <td style="border:1px solid #edebe9; padding:8px;">${formatarBR(s.dataInicio)} a ${formatarBR(s.dataFim)}</td>
                     <td style="border:1px solid #edebe9; padding:8px;">${s.dias} dias${s.abonoPecuniario ? ' (+10d abono)' : ''}</td>
                     <td style="border:1px solid #edebe9; padding:8px;">${s.status.toUpperCase()}</td>
@@ -1861,10 +1979,11 @@
             if (!colaboradorAtual) return alert("Seu usuário não possui cadastro de colaborador vinculado.");
             document.getElementById('formFerias').reset();
             document.getElementById('feriasColaboradorNome').value = colaboradorAtual.nome;
-            document.getElementById('feriasEquipeProjeto').value = `${colaboradorAtual.equipe} • ${colaboradorAtual.projeto}`;
+            document.getElementById('feriasEquipeProjeto').value =
+                `${getEquipesLista(colaboradorAtual).join(', ')} • ${getProjetosLista(colaboradorAtual).join(', ')}`;
 
             const selectPer = document.getElementById('feriasPeriodoAquisitivo');
-            const periodos = gerarPeriodosAquisitivos(colaboradorAtual.dataContratacao);
+            const periodos = gerarPeriodosAquisitivos(colaboradorAtual.dataContratacao, ehContratacaoParcial(colaboradorAtual));
             selectPer.innerHTML = periodos.map(p => `<option value="${p.chave}">${p.label}</option>`).join('');
             if (periodos[1]) selectPer.value = periodos[1].chave;
 
@@ -1920,7 +2039,11 @@
                 document.getElementById('feriasQtdDias').value = '0 dias';
                 inputDiasRestantes.value = `${saldoAntes} dias disponíveis`;
                 inputDiasRestantes.style.color = saldoAntes > 0 ? 'var(--verde-claro)' : 'var(--text-muted)';
-                listaVal.innerHTML = '<span style="color: var(--text-muted);">Informe a data de início e término para validar as regras.</span>';
+                let msgInicial = '<span style="color: var(--text-muted);">Informe a data de início e término para validar as regras.</span>';
+                if (ehContratacaoParcial(colaboradorAtual)) {
+                    msgInicial = `<div class="regra-item regra-aviso">⚠️ Sua data de contratação está apenas com Mês/Ano (${formatarContratacaoBR(colaboradorAtual)}). Atualize o dia exato assim que possível.</div>` + msgInicial;
+                }
+                listaVal.innerHTML = msgInicial;
                 alertaConf.style.display = 'none';
                 btnEnviar.disabled = true;
                 validacaoAtualOk = false;
@@ -1959,6 +2082,10 @@
             const erros = [];
             const avisos = [];
             const checks = [];
+
+            if (ehContratacaoParcial(colaboradorAtual)) {
+                avisos.push(`Data de contratação parcial (${formatarContratacaoBR(colaboradorAtual)}): lembre-se de atualizar o dia exato no cadastro.`);
+            }
 
             // 1. Datas válidas + sobreposição própria
             if (dias <= 0) erros.push("A data de término deve ser igual ou posterior à data de início.");
@@ -2004,15 +2131,15 @@
                 avisos.map(a => `<div class="regra-item regra-aviso">⚠️ ${a}</div>`).join('') +
                 checks.map(c => `<div class="regra-item regra-ok">✅ ${c}</div>`).join('');
 
-            // Conflito com outros analistas
-            conflitoAtual = analisarConflitos(colaboradorAtual.id, colaboradorAtual.projeto, ini, fim);
+            // Conflito com outros analistas (considerando todos os projetos do colaborador)
+            conflitoAtual = analisarConflitos(colaboradorAtual.id, getProjetosLista(colaboradorAtual), ini, fim);
 
             if (conflitoAtual.temConflito && dias > 0) {
                 alertaConf.style.display = 'block';
                 const linhas = conflitoAtual.detalhes.map(d => {
                     const tagProj = d.mesmoProjeto
-                        ? `<strong style="color: var(--danger-color);">[MESMO PROJETO: ${d.projeto}]</strong>`
-                        : `[Projeto: ${d.projeto} | Equipe: ${d.equipe}]`;
+                        ? `<strong style="color: var(--danger-color);">[MESMO PROJETO: ${d.projetosEmComum.join(', ')}]</strong>`
+                        : `[Projetos: ${d.projetos.join(', ')} | Equipes: ${d.equipes.join(', ')}]`;
                     return `• <strong>${d.nome}</strong> ${tagProj} — ${formatarBR(d.dataInicio)} a ${formatarBR(d.dataFim)} (${d.status})`;
                 }).join('<br>');
                 textoConf.innerHTML = `Há sobreposição com as férias de:<br>${linhas}`;
@@ -2034,13 +2161,17 @@
             loading.style.display = 'flex';
             const ini = document.getElementById('feriasInicio').value;
             const fim = document.getElementById('feriasFim').value;
+            const eqs = getEquipesLista(colaboradorAtual);
+            const projs = getProjetosLista(colaboradorAtual);
 
             const payload = {
                 colaboradorId: colaboradorAtual.id,
                 colaboradorNome: colaboradorAtual.nome,
                 colaboradorEmail: colaboradorAtual.email.toLowerCase(),
-                equipe: colaboradorAtual.equipe,
-                projeto: colaboradorAtual.projeto,
+                equipes: eqs,
+                projetos: projs,
+                equipe: eqs.join(', '),
+                projeto: projs.join(', '),
                 periodoAquisitivo: document.getElementById('feriasPeriodoAquisitivo').value,
                 dataInicio: ini,
                 dataFim: fim,
@@ -2079,9 +2210,11 @@
                 return;
             }
 
+            const meusProjs = getProjetosLista(colaboradorAtual);
+
             tbody.innerHTML = minhas.map(s => {
                 const conflito = s.status !== 'recusado'
-                    ? analisarConflitos(s.colaboradorId, colaboradorAtual.projeto, s.dataInicio, s.dataFim, s.id)
+                    ? analisarConflitos(s.colaboradorId, meusProjs, s.dataInicio, s.dataFim, s.id)
                     : { temConflito: false, mesmoProjeto: false, detalhes: [] };
 
                 let detalhesHtml = s.observacao ? `<div>${s.observacao}</div>` : '';
@@ -2143,18 +2276,19 @@
 
             tbody.innerHTML = filtradas.map(s => {
                 const colab = listaColaboradores.find(c => c.id === s.colaboradorId);
-                const equipe = colab ? colab.equipe : s.equipe;
-                const projeto = colab ? colab.projeto : s.projeto;
+                const eqs = colab ? getEquipesLista(colab) : getEquipesLista(s);
+                const projs = colab ? getProjetosLista(colab) : getProjetosLista(s);
 
                 const conflito = s.status !== 'recusado'
-                    ? analisarConflitos(s.colaboradorId, projeto, s.dataInicio, s.dataFim, s.id)
+                    ? analisarConflitos(s.colaboradorId, projs, s.dataInicio, s.dataFim, s.id)
                     : { temConflito: false, mesmoProjeto: false, detalhes: [] };
 
                 let conflitoHtml = '<span style="color: var(--verde-claro); font-weight: 600;">Sem conflitos</span>';
                 if (conflito.temConflito) {
-                    const nomes = conflito.detalhes.map(d =>
-                        `<div>• ${d.nome} (${d.projeto}): ${formatarBR(d.dataInicio)} a ${formatarBR(d.dataFim)}</div>`
-                    ).join('');
+                    const nomes = conflito.detalhes.map(d => {
+                        const extra = d.mesmoProjeto ? ` [Comum: ${d.projetosEmComum.join(', ')}]` : '';
+                        return `<div>• ${d.nome} (${d.projetos.join(', ')})${extra}: ${formatarBR(d.dataInicio)} a ${formatarBR(d.dataFim)}</div>`;
+                    }).join('');
                     const cls = conflito.mesmoProjeto ? 'badge-conflito' : 'badge-conflito-geral';
                     const titulo = conflito.mesmoProjeto ? '⚠️ CONFLITO NO MESMO PROJETO' : '⚠️ CONFLITO ENTRE ANALISTAS';
                     conflitoHtml = `
@@ -2171,7 +2305,7 @@
                             ${s.abonoPecuniario ? '<br><span class="badge badge-abono">Abono +10d</span>' : ''}
                             ${s.observacao ? `<div style="font-size: 11px; color: var(--text-muted); margin-top:3px;">Obs: ${s.observacao}</div>` : ''}
                         </td>
-                        <td>${equipe}<br><span style="color: var(--text-muted); font-size: 12px;">${projeto}</span></td>
+                        <td>${eqs.join(', ')}<br><span style="color: var(--text-muted); font-size: 12px;">${projs.join(', ')}</span></td>
                         <td><strong>${s.periodoAquisitivo}</strong></td>
                         <td>${formatarBR(s.dataInicio)} a ${formatarBR(s.dataFim)}<br><strong>(${s.dias} dias)</strong></td>
                         <td>${conflitoHtml}</td>
@@ -2220,6 +2354,28 @@
         // -----------------------------------------------------------
         // CADASTRO DE EQUIPES, PROJETOS E COLABORADORES (ADMIN)
         // -----------------------------------------------------------
+        const chkContratacaoParcial = document.getElementById('chkContratacaoParcial');
+        const inputColabData = document.getElementById('colabContratacao');
+        const inputColabMesAno = document.getElementById('colabContratacaoMesAno');
+        const lblColabContratacao = document.getElementById('lblColabContratacao');
+
+        function atualizarModoDataContratacao() {
+            if (chkContratacaoParcial.checked) {
+                inputColabData.style.display = 'none';
+                inputColabData.required = false;
+                inputColabMesAno.style.display = 'block';
+                inputColabMesAno.required = true;
+                lblColabContratacao.textContent = 'Mês e Ano de Contratação *';
+            } else {
+                inputColabData.style.display = 'block';
+                inputColabData.required = true;
+                inputColabMesAno.style.display = 'none';
+                inputColabMesAno.required = false;
+                lblColabContratacao.textContent = 'Data de Contratação *';
+            }
+        }
+        chkContratacaoParcial.addEventListener('change', atualizarModoDataContratacao);
+
         window.adicionarEquipe = async () => {
             const input = document.getElementById('inputNovaEquipe');
             const nome = input.value.trim();
@@ -2254,24 +2410,39 @@
         }
 
         function atualizarSelectsEquipesProjetos() {
-            const selColabEq = document.getElementById('colabEquipe');
-            const selColabProj = document.getElementById('colabProjeto');
+            const eqBox = document.getElementById('colabEquipesBox');
+            const projBox = document.getElementById('colabProjetosBox');
+
+            const eqsMarcadas = [...document.querySelectorAll('.chk-colab-equipe:checked')].map(el => el.value);
+            const projsMarcados = [...document.querySelectorAll('.chk-colab-projeto:checked')].map(el => el.value);
+
+            eqBox.innerHTML = listaEquipes.length
+                ? listaEquipes.map(e => `
+                    <label class="multi-select-item">
+                        <input type="checkbox" class="chk-colab-equipe" value="${e.nome}" ${eqsMarcadas.includes(e.nome) ? 'checked' : ''}>
+                        ${e.nome}
+                    </label>
+                `).join('')
+                : '<span style="color: var(--text-muted); font-size: 12px;">Cadastre equipes acima primeiro.</span>';
+
+            projBox.innerHTML = listaProjetos.length
+                ? listaProjetos.map(p => `
+                    <label class="multi-select-item">
+                        <input type="checkbox" class="chk-colab-projeto" value="${p.nome}" ${projsMarcados.includes(p.nome) ? 'checked' : ''}>
+                        ${p.nome}
+                    </label>
+                `).join('')
+                : '<span style="color: var(--text-muted); font-size: 12px;">Cadastre projetos acima primeiro.</span>';
+
             const selCalEq = document.getElementById('filtroCalEquipe');
             const selCalProj = document.getElementById('filtroCalProjeto');
+            const [v3, v4] = [selCalEq.value, selCalProj.value];
 
-            const [v1, v2, v3, v4] = [selColabEq.value, selColabProj.value, selCalEq.value, selCalProj.value];
-
-            selColabEq.innerHTML = '<option value="" disabled selected>Selecione...</option>' +
-                listaEquipes.map(e => `<option value="${e.nome}">${e.nome}</option>`).join('');
-            selColabProj.innerHTML = '<option value="" disabled selected>Selecione...</option>' +
-                listaProjetos.map(p => `<option value="${p.nome}">${p.nome}</option>`).join('');
             selCalEq.innerHTML = '<option value="">Todas as Equipes</option>' +
                 listaEquipes.map(e => `<option value="${e.nome}">${e.nome}</option>`).join('');
             selCalProj.innerHTML = '<option value="">Todos os Projetos</option>' +
                 listaProjetos.map(p => `<option value="${p.nome}">${p.nome}</option>`).join('');
 
-            if (v1) selColabEq.value = v1;
-            if (v2) selColabProj.value = v2;
             if (v3) selCalEq.value = v3;
             if (v4) selCalProj.value = v4;
         }
@@ -2283,13 +2454,26 @@
                 return alert("Já existe um colaborador cadastrado com este e-mail.");
             }
 
+            const equipesSelecionadas = [...document.querySelectorAll('.chk-colab-equipe:checked')].map(el => el.value);
+            const projetosSelecionados = [...document.querySelectorAll('.chk-colab-projeto:checked')].map(el => el.value);
+
+            if (equipesSelecionadas.length === 0) return alert("Selecione ao menos uma equipe para o colaborador.");
+            if (projetosSelecionados.length === 0) return alert("Selecione ao menos um projeto para o colaborador.");
+
+            const parcial = chkContratacaoParcial.checked;
+            const dataContratacao = parcial ? inputColabMesAno.value : inputColabData.value;
+            if (!dataContratacao) return alert("Informe a data (ou mês/ano) de contratação.");
+
             loading.style.display = 'flex';
             const dados = {
                 nome: document.getElementById('colabNome').value.trim(),
                 email,
-                dataContratacao: document.getElementById('colabContratacao').value,
-                equipe: document.getElementById('colabEquipe').value,
-                projeto: document.getElementById('colabProjeto').value,
+                dataContratacao,
+                contratacaoParcial: parcial,
+                equipes: equipesSelecionadas,
+                projetos: projetosSelecionados,
+                equipe: equipesSelecionadas[0],
+                projeto: projetosSelecionados[0],
                 perfil: document.getElementById('colabPerfil').value
             };
 
@@ -2307,10 +2491,24 @@
             idColabEdicao = id;
             document.getElementById('colabNome').value = c.nome;
             document.getElementById('colabEmail').value = c.email;
-            document.getElementById('colabContratacao').value = c.dataContratacao;
-            document.getElementById('colabEquipe').value = c.equipe;
-            document.getElementById('colabProjeto').value = c.projeto;
             document.getElementById('colabPerfil').value = c.perfil || 'analista';
+
+            const parcial = ehContratacaoParcial(c);
+            chkContratacaoParcial.checked = parcial;
+            atualizarModoDataContratacao();
+            if (parcial) {
+                inputColabMesAno.value = c.dataContratacao.substring(0, 7);
+                inputColabData.value = '';
+            } else {
+                inputColabData.value = c.dataContratacao;
+                inputColabMesAno.value = '';
+            }
+
+            const eqs = getEquipesLista(c);
+            const projs = getProjetosLista(c);
+            document.querySelectorAll('.chk-colab-equipe').forEach(el => { el.checked = eqs.includes(el.value); });
+            document.querySelectorAll('.chk-colab-projeto').forEach(el => { el.checked = projs.includes(el.value); });
+
             document.getElementById('tituloFormColab').textContent = 'Editar Colaborador';
             document.getElementById('btnSalvarColab').textContent = 'Atualizar Colaborador';
             document.getElementById('btnCancelarEdicaoColab').style.display = 'inline-block';
@@ -2320,6 +2518,9 @@
         window.cancelarEdicaoColab = () => {
             idColabEdicao = null;
             document.getElementById('formColaborador').reset();
+            chkContratacaoParcial.checked = false;
+            atualizarModoDataContratacao();
+            document.querySelectorAll('.chk-colab-equipe, .chk-colab-projeto').forEach(el => { el.checked = false; });
             document.getElementById('tituloFormColab').textContent = 'Cadastrar Colaborador';
             document.getElementById('btnSalvarColab').textContent = 'Salvar Colaborador';
             document.getElementById('btnCancelarEdicaoColab').style.display = 'none';
@@ -2338,22 +2539,31 @@
                 return;
             }
 
-            tbody.innerHTML = listaColaboradores.map(c => `
-                <tr>
-                    <td><strong>${c.nome}</strong></td>
-                    <td>${c.email}</td>
-                    <td>${formatarBR(c.dataContratacao)}</td>
-                    <td>${c.equipe}</td>
-                    <td>${c.projeto}</td>
-                    <td><span class="badge ${c.perfil === 'admin' ? 'badge-pendente' : 'badge-aprovado'}">${c.perfil === 'admin' ? 'Admin' : 'Analista'}</span></td>
-                    <td>
-                        <div class="acoes-container">
-                            <button class="btn-icone" onclick="editarColab('${c.id}')" title="Editar">✏️</button>
-                            <button class="btn-icone" onclick="excluirColab('${c.id}')" title="Excluir">🗑️</button>
-                        </div>
-                    </td>
-                </tr>
-            `).join('');
+            tbody.innerHTML = listaColaboradores.map(c => {
+                const parcial = ehContratacaoParcial(c);
+                const eqsStr = getEquipesLista(c).join(', ') || '-';
+                const projsStr = getProjetosLista(c).join(', ') || '-';
+
+                return `
+                    <tr>
+                        <td><strong>${c.nome}</strong></td>
+                        <td>${c.email}</td>
+                        <td>
+                            ${formatarContratacaoBR(c)}
+                            ${parcial ? '<br><span class="badge badge-aviso-data">⚠️ Atualizar data (dia pendente)</span>' : ''}
+                        </td>
+                        <td>${eqsStr}</td>
+                        <td>${projsStr}</td>
+                        <td><span class="badge ${c.perfil === 'admin' ? 'badge-pendente' : 'badge-aprovado'}">${c.perfil === 'admin' ? 'Admin' : 'Analista'}</span></td>
+                        <td>
+                            <div class="acoes-container">
+                                <button class="btn-icone" onclick="editarColab('${c.id}')" title="Editar">✏️</button>
+                                <button class="btn-icone" onclick="excluirColab('${c.id}')" title="Excluir">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
         }
     </script>
 </body>
