@@ -1061,6 +1061,7 @@
                     <table class="tabela-azul">
                         <thead>
                             <tr>
+                                <th>Solicitado em</th>
                                 <th>Colaborador</th>
                                 <th>Equipes / Projetos</th>
                                 <th>Per. Aquisitivo</th>
@@ -1173,7 +1174,7 @@
             </div>
         </div>
 
-        <div class="rodape-versao">Agendamento de Férias • /SYSMAP/ferias • v01.05.000</div>
+        <div class="rodape-versao">Agendamento de Férias • /SYSMAP/ferias • v01.06.000</div>
     </div>
 
     <script type="module">
@@ -1287,6 +1288,18 @@
                 return `${m}/${y}`;
             }
             return formatarBR(colab.dataContratacao);
+        }
+
+        function formatarDataHoraBR(isoTimestamp) {
+            if (!isoTimestamp) return '-';
+            const dt = new Date(isoTimestamp);
+            if (isNaN(dt.getTime())) return '-';
+            const dia = String(dt.getDate()).padStart(2, '0');
+            const mes = String(dt.getMonth() + 1).padStart(2, '0');
+            const ano = dt.getFullYear();
+            const hora = String(dt.getHours()).padStart(2, '0');
+            const min = String(dt.getMinutes()).padStart(2, '0');
+            return `${dia}/${mes}/${ano}<br><span style="color: var(--text-muted); font-size: 11px;">${hora}:${min}</span>`;
         }
 
         // -----------------------------------------------------------
@@ -2317,11 +2330,12 @@
             badge.style.display = pendentes.length > 0 ? 'inline-block' : 'none';
 
             const filtro = document.getElementById('filtroStatusAprovacao').value;
-            const filtradas = filtro === 'todos' ? listaSolicitacoes : listaSolicitacoes.filter(s => s.status === filtro);
+            const filtradas = (filtro === 'todos' ? [...listaSolicitacoes] : listaSolicitacoes.filter(s => s.status === filtro))
+                .sort((a, b) => (a.criadoEm || '').localeCompare(b.criadoEm || ''));
 
             const tbody = document.getElementById('tbodyAprovacoes');
             if (filtradas.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" class="mensagem-vazia">Nenhuma solicitação encontrada para este filtro.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="8" class="mensagem-vazia">Nenhuma solicitação encontrada para este filtro.</td></tr>';
                 return;
             }
 
@@ -2351,6 +2365,7 @@
 
                 return `
                     <tr>
+                        <td style="white-space: nowrap;">${formatarDataHoraBR(s.criadoEm)}</td>
                         <td>
                             <strong>${s.colaboradorNome}</strong>
                             ${s.abonoPecuniario ? '<br><span class="badge badge-abono">Abono +10d</span>' : ''}
