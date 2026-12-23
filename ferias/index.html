@@ -536,6 +536,14 @@
         .card-stat .titulo { font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: bold; }
         .card-stat .valor { font-size: 22px; font-weight: bold; margin-top: 6px; color: var(--text-color); }
         .card-stat .sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+        .select-periodo-card {
+            margin-top: 6px;
+            padding: 6px 8px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+        }
 
         /* Calendário Mensal */
         .calendario-header {
@@ -1298,7 +1306,7 @@
             </div>
         </div>
 
-        <div class="rodape-versao">Programação de Férias • /SYSMAP/ferias • v02.04.000</div>
+        <div class="rodape-versao">Programação de Férias • /SYSMAP/ferias • v02.05.000</div>
     </div>
 
     <script type="module">
@@ -1367,6 +1375,7 @@
         let colaboradorReal = null;
         let colaboradorAtual = null;
         let idSimulacaoAnalista = null;
+        let periodoResumoSelecionado = null;
         let listaColaboradores = [];
         let listaSolicitacoes = [];
         let listaEquipes = [];
@@ -1483,6 +1492,7 @@
         window.simularVisaoAnalista = (colabId) => {
             if (!ehAdminReal()) return;
             idSimulacaoAnalista = colabId || null;
+            periodoResumoSelecionado = null;
             fecharFormularioFerias();
             verificarPermissaoAcesso();
             if (idSimulacaoAnalista) {
@@ -1494,6 +1504,11 @@
 
         window.sairSimulacaoAnalista = () => {
             simularVisaoAnalista(null);
+        };
+
+        window.alterarPeriodoResumo = (chave) => {
+            periodoResumoSelecionado = chave;
+            renderizarCardsResumo();
         };
 
         document.getElementById('selectVisaoAnalista').addEventListener('change', (e) => {
@@ -1648,6 +1663,14 @@
             return periodos.reverse();
         }
 
+        // Retorna o período aquisitivo mais recente já conquistado (direito liberado até hoje)
+        function obterPeriodoPadraoConquistado(periodos) {
+            if (!periodos || periodos.length === 0) return null;
+            const hojeISO = formatarISO(new Date());
+            const conquistado = periodos.find(p => p.inicioConcessivoISO <= hojeISO);
+            return conquistado || periodos[periodos.length - 1];
+        }
+
         function datasSeSobrepoem(iniA, fimA, iniB, fimB) {
             return iniA <= fimB && fimA >= iniB;
         }
@@ -1669,8 +1692,8 @@
         document.getElementById('btnLoginGoogle').addEventListener('click', () => {
             signInWithPopup(auth, provider).catch(err => alert("Erro no login: " + err.message));
         });
-        document.getElementById('btnLogout').addEventListener('click', () => { idSimulacaoAnalista = null; signOut(auth); });
-        document.getElementById('btnLogoutNegado').addEventListener('click', () => { idSimulacaoAnalista = null; signOut(auth); });
+        document.getElementById('btnLogout').addEventListener('click', () => { idSimulacaoAnalista = null; periodoResumoSelecionado = null; signOut(auth); });
+        document.getElementById('btnLogoutNegado').addEventListener('click', () => { idSimulacaoAnalista = null; periodoResumoSelecionado = null; signOut(auth); });
 
         let listenersIniciados = false;
 
@@ -1693,6 +1716,7 @@
                 colaboradorReal = null;
                 colaboradorAtual = null;
                 idSimulacaoAnalista = null;
+                periodoResumoSelecionado = null;
                 telaLogin.style.display = 'flex';
                 telaAcessoNegado.style.display = 'none';
                 appContent.style.display = 'none';
@@ -2041,7 +2065,7 @@
         }
 
         // -----------------------------------------------------------
-        // RESUMO DO COLABORADOR
+        // RESUMO DO COLABORADOR (COM SELETOR DE PERÍODO AQUISITIVO)
         // -----------------------------------------------------------
         function renderizarCardsResumo() {
             const container = document.getElementById('cardsResumoColaborador');
@@ -2056,7 +2080,18 @@
             const parcial = ehContratacaoParcial(colaboradorAtual);
             const ativo = ehColaboradorAtivo(colaboradorAtual);
             const periodos = gerarPeriodosAquisitivos(colaboradorAtual.dataContratacao, parcial);
-            const periodoAtual = periodos[1] || periodos[0];
+            const periodoPadrao = obterPeriodoPadraoConquistado(periodos);
+
+            let periodoAtual = periodos.find(p => p.chave === periodoResumoSelecionado) || periodoPadrao;
+            if (!periodoAtual) {
+                container.innerHTML = '';
+                return;
+            }
+            periodoResumoSelecionado = periodoAtual.chave;
+
+            const hojeISO = formatarISO(new Date());
+            const jaConquistado = periodoAtual.inicioConcessivoISO <= hojeISO;
+
             const minhasNoPeriodo = listaSolicitacoes.filter(s =>
                 s.colaboradorId === colaboradorAtual.id &&
                 s.periodoAquisitivo === periodoAtual.chave &&
@@ -2071,6 +2106,11 @@
             const eqsStr = getEquipesLista(colaboradorAtual).join(', ');
             const projsStr = getProjetosLista(colaboradorAtual).join(', ');
 
+            const opcoesPeriodosHtml = periodos.map(p => {
+                const statusTag = p.inicioConcessivoISO <= hojeISO ? '' : ' (a conquistar)';
+                return `<option value="${p.chave}" ${p.chave === periodoAtual.chave ? 'selected' : ''}>${p.chave}${statusTag}</option>`;
+            }).join('');
+
             container.innerHTML = `
                 <div class="card-stat">
                     <div class="titulo">Contratação ${ativo ? '' : '• INATIVO'}</div>
@@ -2080,9 +2120,15 @@
                     <div class="sub">${eqsStr} • ${projsStr}</div>
                 </div>
                 <div class="card-stat">
-                    <div class="titulo">Período Aquisitivo Ref.</div>
-                    <div class="valor">${periodoAtual.chave}</div>
-                    <div class="sub">Limite concessivo: ${periodoAtual.limiteConcessivoBR}</div>
+                    <div class="titulo">Período Aquisitivo</div>
+                    <select class="select-periodo-card" onchange="alterarPeriodoResumo(this.value)" title="Escolha o período aquisitivo para consultar o saldo">
+                        ${opcoesPeriodosHtml}
+                    </select>
+                    <div class="sub">
+                        ${jaConquistado
+                            ? `Liberado desde ${periodoAtual.inicioConcessivoBR} • Limite: ${periodoAtual.limiteConcessivoBR}`
+                            : `<span style="color: var(--import-color);">Direito liberado em ${periodoAtual.inicioConcessivoBR}</span>`}
+                    </div>
                 </div>
                 <div class="card-stat">
                     <div class="titulo">Saldo Disponível (${periodoAtual.chave})</div>
@@ -2090,7 +2136,7 @@
                     <div class="sub">Programados: ${diasUsados}/${metaDias}d ${temAbono ? '(+10d abono)' : ''}</div>
                 </div>
                 <div class="card-stat">
-                    <div class="titulo">Períodos Utilizados</div>
+                    <div class="titulo">Períodos Utilizados (${periodoAtual.chave})</div>
                     <div class="valor">${minhasNoPeriodo.length} / 3</div>
                     <div class="sub">Mín. 7 dias • Ao menos 1 de 14+ dias</div>
                 </div>
@@ -2392,7 +2438,8 @@
             const selectPer = document.getElementById('feriasPeriodoAquisitivo');
             const periodos = gerarPeriodosAquisitivos(colab.dataContratacao, ehContratacaoParcial(colab));
             selectPer.innerHTML = periodos.map(p => `<option value="${p.chave}">${p.label}</option>`).join('');
-            if (periodos[1]) selectPer.value = periodos[1].chave;
+            const padrao = obterPeriodoPadraoConquistado(periodos);
+            if (padrao) selectPer.value = padrao.chave;
         }
 
         window.abrirFormularioFerias = (dataInicialSugerida = '') => {
