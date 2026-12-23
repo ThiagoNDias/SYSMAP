@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/x-icon" href="controle-chamados.ico">
-    <title>Agendamento de Férias</title>
+    <title>Programação de Férias</title>
     <style>
         /* Variáveis de Cores (Mesma identidade visual do Controle de Chamados) */
         :root {
@@ -330,6 +330,7 @@
             transition: background-color 0.3s;
         }
         .painel.azul { border-top-color: var(--edit-color); }
+        .painel.laranja { border-top-color: var(--import-color); }
 
         h2 {
             color: var(--claro-red);
@@ -473,8 +474,10 @@
             font-weight: 600;
         }
         .btn-pequeno:hover { background: var(--border-light); }
-        .btn-aprovar { border-color: var(--verde-claro); color: var(--verde-claro); }
-        .btn-aprovar:hover { background: var(--verde-claro); color: #fff; }
+        .btn-aprovar { border-color: var(--teams-color); color: var(--teams-color); }
+        .btn-aprovar:hover { background: var(--teams-color); color: #fff; }
+        .btn-confirmar { border-color: var(--verde-claro); color: var(--verde-claro); }
+        .btn-confirmar:hover { background: var(--verde-claro); color: #fff; }
         .btn-recusar { border-color: var(--danger-color); color: var(--danger-color); }
         .btn-recusar:hover { background: var(--danger-color); color: #fff; }
 
@@ -510,7 +513,7 @@
 
         .calendario-legenda {
             display: flex;
-            gap: 15px;
+            gap: 14px;
             flex-wrap: wrap;
             font-size: 12px;
             align-items: center;
@@ -579,7 +582,8 @@
             text-overflow: ellipsis;
             font-weight: 600;
         }
-        .evento-aprovado { background-color: var(--excel-color); }
+        .evento-confirmado { background-color: var(--excel-color); }
+        .evento-aprovado { background-color: var(--teams-color); }
         .evento-pendente { background-color: var(--edit-color); }
         .evento-conflito { border: 1.5px solid #ffeb3b; background-color: var(--claro-red); }
         .evento-preview {
@@ -662,7 +666,8 @@
             display: inline-block;
         }
         .badge-pendente { background: rgba(77, 163, 255, 0.18); color: var(--edit-color); }
-        .badge-aprovado { background: rgba(40, 167, 69, 0.18); color: var(--verde-claro); }
+        .badge-aprovado { background: rgba(123, 131, 235, 0.2); color: var(--teams-color); }
+        .badge-confirmado { background: rgba(40, 167, 69, 0.2); color: var(--verde-claro); }
         .badge-recusado { background: rgba(220, 53, 69, 0.18); color: var(--danger-color); }
         .badge-abono { background: rgba(23, 162, 184, 0.2); color: var(--template-color); margin-top: 4px; }
         .badge-conflito { background: var(--danger-color); color: #fff; margin-top: 4px; }
@@ -695,6 +700,7 @@
             white-space: nowrap;
         }
         .tabela-azul th { background-color: var(--edit-color); }
+        .tabela-laranja th { background-color: var(--import-color); color: #fff; }
         tr:last-child td { border-bottom: none; }
         .mensagem-vazia { text-align: center; color: var(--text-muted); font-style: italic; padding: 25px; }
 
@@ -787,7 +793,7 @@
     <!-- Banner LGPD -->
     <div id="bannerLGPD" class="banner-lgpd">
         <p>
-            <strong>Aviso de Privacidade:</strong> Este sistema utiliza seu nome e e-mail do Google para autenticação, controle de acesso e auditoria de férias, conforme a LGPD.
+            <strong>Aviso de Privacidade:</strong> Este sistema utiliza seu nome e e-mail do Google para autenticação, controle de acesso e auditoria de programação de férias, conforme a LGPD.
             <button id="btnFecharLGPD" class="btn-fechar-lgpd">Entendi</button>
         </p>
     </div>
@@ -795,6 +801,7 @@
     <!-- Banner de Alerta: Férias Vencendo (< 90 dias) / Datas de Contratação Parciais -->
     <div id="bannerVencimento" class="banner-alerta">
         <span id="textoBannerVencimento"></span>
+        <button type="button" onclick="alternarAba('avisos')">Ver Avisos</button>
         <button type="button" onclick="document.getElementById('bannerVencimento').style.display='none'">Fechar</button>
     </div>
 
@@ -809,7 +816,7 @@
     <!-- Tela de Login -->
     <div id="telaLogin">
         <div class="login-box">
-            <h2 style="justify-content: center; border: none;">Agendamento de Férias</h2>
+            <h2 style="justify-content: center; border: none;">Programação de Férias</h2>
             <p style="color: var(--text-muted); font-size: 14px;">Faça login com sua conta Google cadastrada para acessar o sistema.</p>
             <button id="btnLoginGoogle" class="btn-google">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/><path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/></svg>
@@ -839,7 +846,7 @@
         <div class="navbar" id="navbarPrincipal">
             <div class="navbar-brand">
                 <div class="titulo-container">
-                    <h1>📅 Agendamento de Férias</h1>
+                    <h1>📅 Programação de Férias</h1>
                 </div>
             </div>
             <div class="navbar-right">
@@ -867,31 +874,35 @@
 
         <!-- ABAS DE NAVEGAÇÃO -->
         <div class="seletor-modulos">
-            <button class="btn-modulo ativo" id="btnAbaCalendario" onclick="alternarAba('calendario')">📅 Calendário & Solicitações</button>
+            <button class="btn-modulo ativo" id="btnAbaCalendario" onclick="alternarAba('calendario')">📅 Calendário & Programação</button>
+            <button class="btn-modulo" id="btnAbaAvisos" onclick="alternarAba('avisos')">
+                🔔 Avisos <span id="badgeAvisos" class="badge-contador" style="display: none;">0</span>
+            </button>
             <button class="btn-modulo" id="btnAbaAprovacoes" onclick="alternarAba('aprovacoes')" style="display: none;">
-                ✅ Aprovações <span id="badgePendentes" class="badge-contador" style="display: none;">0</span>
+                ✅ Aprovações & Confirmações <span id="badgePendentes" class="badge-contador" style="display: none;">0</span>
             </button>
             <button class="btn-modulo" id="btnAbaCadastros" onclick="alternarAba('cadastros')" style="display: none;">👥 Colaboradores, Equipes & Projetos</button>
         </div>
 
         <!-- ========================================== -->
-        <!-- ABA 1: CALENDÁRIO & SOLICITAÇÕES           -->
+        <!-- ABA 1: CALENDÁRIO & PROGRAMAÇÃO            -->
         <!-- ========================================== -->
         <div id="abaCalendario">
 
             <!-- Resumo do Colaborador -->
             <div class="cards-resumo" id="cardsResumoColaborador"></div>
 
-            <!-- Painel de Solicitação de Férias -->
+            <!-- Painel de Programação de Férias -->
             <div class="painel" id="painelSolicitacao" style="display: none;">
                 <h2>
-                    <span>Solicitar Período de Férias</span>
+                    <span>Programar Período de Férias</span>
                     <button type="button" class="btn-pequeno" onclick="fecharFormularioFerias()">✕ Fechar</button>
                 </h2>
                 <form id="formFerias">
                     <div class="linha-formulario">
                         <div class="campo">
-                            <label>Colaborador</label>
+                            <label for="feriasColaboradorSelect">Colaborador *</label>
+                            <select id="feriasColaboradorSelect" style="display: none;"></select>
                             <input type="text" id="feriasColaboradorNome" disabled>
                         </div>
                         <div class="campo">
@@ -948,13 +959,13 @@
                         <div id="textoConflito" style="font-size: 13px;"></div>
                         <label class="checkbox-linha">
                             <input type="checkbox" id="chkCienteConflito">
-                            Estou ciente de que há sobreposição com férias de outro(s) analista(s) e de que meu pedido pode ser recusado por esse motivo.
+                            Estou ciente de que há sobreposição com férias de outro(s) analista(s) e de que esta programação pode ser recusada por esse motivo.
                         </label>
                     </div>
 
                     <div class="grupo-botoes">
                         <button type="button" class="btn-cancelar" onclick="fecharFormularioFerias()">Cancelar</button>
-                        <button type="submit" id="btnEnviarSolicitacao" class="btn-salvar" disabled>Enviar Solicitação</button>
+                        <button type="submit" id="btnEnviarSolicitacao" class="btn-salvar" disabled>Enviar Programação</button>
                     </div>
                 </form>
             </div>
@@ -990,21 +1001,22 @@
                             <option value="">Todos os Projetos</option>
                         </select>
 
-                        <button type="button" class="btn-acao-icone btn-exportar" onclick="exportarFeriasCSV()" title="Exportar Férias para Excel (CSV)">
+                        <button type="button" class="btn-acao-icone btn-exportar" onclick="exportarFeriasCSV()" title="Exportar Programação para Excel (CSV)">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                         </button>
-                        <button type="button" class="btn-acao-icone btn-teams" onclick="copiarFeriasTeams()" title="Copiar Escala de Férias para o Teams">
+                        <button type="button" class="btn-acao-icone btn-teams" onclick="copiarFeriasTeams()" title="Copiar Programação de Férias para o Teams">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                         </button>
 
                         <button type="button" class="btn-salvar" style="flex: none; padding: 9px 18px;" id="btnAbrirSolicitacao" onclick="abrirFormularioFerias()">
-                            ➕ Solicitar Férias
+                            ➕ Programar Férias
                         </button>
                     </div>
                 </div>
 
                 <div class="calendario-legenda">
-                    <span class="legenda-item"><span class="legenda-cor" style="background: var(--excel-color);"></span> Aprovadas</span>
+                    <span class="legenda-item"><span class="legenda-cor" style="background: var(--excel-color);"></span> Confirmadas (RH)</span>
+                    <span class="legenda-item"><span class="legenda-cor" style="background: var(--teams-color);"></span> Aprovadas (Equipe)</span>
                     <span class="legenda-item"><span class="legenda-cor" style="background: var(--edit-color);"></span> Pendentes</span>
                     <span class="legenda-item"><span class="legenda-cor" style="background: var(--claro-red); border: 1px solid #ffeb3b;"></span> Com Conflito</span>
                     <span class="legenda-item"><span class="legenda-cor" style="background: var(--template-color); border: 1px dashed #fff;"></span> Sua Seleção</span>
@@ -1021,9 +1033,9 @@
                 </div>
             </div>
 
-            <!-- Tabela: Minhas Solicitações -->
+            <!-- Tabela: Minhas Programações -->
             <div class="painel">
-                <h2>Minhas Solicitações de Férias</h2>
+                <h2>Minhas Programações de Férias</h2>
                 <div class="tabela-container">
                     <table>
                         <thead>
@@ -1044,24 +1056,73 @@
         </div>
 
         <!-- ========================================== -->
-        <!-- ABA 2: APROVAÇÕES (ADMIN / APROVADORES)    -->
+        <!-- ABA 2: AVISOS (VENCIMENTOS & INÍCIOS)      -->
+        <!-- ========================================== -->
+        <div id="abaAvisos" style="display: none;">
+            <div class="painel laranja">
+                <h2 style="color: var(--import-color);">
+                    <span>⚠️ Avisos de Vencimento de Férias (Período Concessivo)</span>
+                    <span style="font-size: 12px; color: var(--text-muted); font-weight: normal;">Exibe ciclos vencidos ou vencendo nos próximos 120 dias sem programação completa</span>
+                </h2>
+                <div class="tabela-container">
+                    <table class="tabela-laranja">
+                        <thead>
+                            <tr>
+                                <th>Colaborador</th>
+                                <th>Equipes / Projetos</th>
+                                <th>Período Aquisitivo</th>
+                                <th>Limite Concessivo</th>
+                                <th>Saldo Não Programado</th>
+                                <th>Situação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyAvisosVencimento"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="painel azul">
+                <h2 style="color: var(--edit-color);">
+                    <span>🛫 Início de Férias Programadas (Em andamento e próximos 60 dias)</span>
+                </h2>
+                <div class="tabela-container">
+                    <table class="tabela-azul">
+                        <thead>
+                            <tr>
+                                <th>Colaborador</th>
+                                <th>Equipes / Projetos</th>
+                                <th>Período</th>
+                                <th>Dias</th>
+                                <th>Status</th>
+                                <th>Contagem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyAvisosInicio"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- ABA 3: APROVAÇÕES & CONFIRMAÇÕES (ADMIN)   -->
         <!-- ========================================== -->
         <div id="abaAprovacoes" style="display: none;">
             <div class="painel azul">
                 <h2 style="color: var(--edit-color);">
-                    <span>Painel de Aprovação de Férias</span>
+                    <span>Painel de Aprovação (Equipe) & Confirmação (RH)</span>
                     <select id="filtroStatusAprovacao" style="width: auto; padding: 6px 12px; font-size: 13px;">
-                        <option value="pendente" selected>Somente Pendentes</option>
-                        <option value="todos">Todos os Status</option>
-                        <option value="aprovado">Aprovadas</option>
+                        <option value="pendente" selected>Somente Pendentes (Aprovação Equipe)</option>
+                        <option value="aprovado">Aprovadas — Aguardando Confirmação RH</option>
+                        <option value="confirmado">Confirmadas (RH)</option>
                         <option value="recusado">Recusadas</option>
+                        <option value="todos">Todos os Status</option>
                     </select>
                 </h2>
                 <div class="tabela-container">
                     <table class="tabela-azul">
                         <thead>
                             <tr>
-                                <th>Solicitado em</th>
+                                <th>Programado em</th>
                                 <th>Colaborador</th>
                                 <th>Equipes / Projetos</th>
                                 <th>Per. Aquisitivo</th>
@@ -1078,7 +1139,7 @@
         </div>
 
         <!-- ========================================== -->
-        <!-- ABA 3: CADASTROS (ADMIN)                   -->
+        <!-- ABA 4: CADASTROS (ADMIN)                   -->
         <!-- ========================================== -->
         <div id="abaCadastros" style="display: none;">
 
@@ -1119,7 +1180,7 @@
                         <div class="campo">
                             <label for="colabPerfil">Perfil de Acesso *</label>
                             <select id="colabPerfil" required>
-                                <option value="analista">Analista (Apenas solicita próprias férias)</option>
+                                <option value="analista">Analista (Apenas programa próprias férias)</option>
                                 <option value="admin">Aprovador / Admin</option>
                             </select>
                         </div>
@@ -1174,7 +1235,7 @@
             </div>
         </div>
 
-        <div class="rodape-versao">Agendamento de Férias • /SYSMAP/ferias • v01.06.000</div>
+        <div class="rodape-versao">Programação de Férias • /SYSMAP/ferias • v02.00.000</div>
     </div>
 
     <script type="module">
@@ -1182,8 +1243,7 @@
         // CONFIGURAÇÕES INICIAIS
         // -----------------------------------------------------------
         const SUPER_USERS = [
-            "thiagofelipend@gmail.com",
-            "valentiminaiara@gmail.com"
+            "thiagofelipend@gmail.com"
         ];
         const BUG_REPORT_EMAIL = "thiago.nascimento@sysmap.com.br";
 
@@ -1209,7 +1269,7 @@
         });
 
         window.reportarBug = () => {
-            window.location.href = `mailto:${BUG_REPORT_EMAIL}?subject=Report de Bug - Agendamento de Férias&body=Descreva o problema:%0D%0A%0D%0A`;
+            window.location.href = `mailto:${BUG_REPORT_EMAIL}?subject=Report de Bug - Programação de Férias&body=Descreva o problema:%0D%0A%0D%0A`;
         };
 
         // -----------------------------------------------------------
@@ -1260,7 +1320,7 @@
         const appContent = document.getElementById('appContent');
 
         // -----------------------------------------------------------
-        // HELPERS PARA MÚLTIPLAS EQUIPES / PROJETOS (COMPATÍVEL COM DADOS ANTIGOS)
+        // HELPERS GERAIS
         // -----------------------------------------------------------
         function getEquipesLista(obj) {
             if (!obj) return [];
@@ -1300,6 +1360,31 @@
             const hora = String(dt.getHours()).padStart(2, '0');
             const min = String(dt.getMinutes()).padStart(2, '0');
             return `${dia}/${mes}/${ano}<br><span style="color: var(--text-muted); font-size: 11px;">${hora}:${min}</span>`;
+        }
+
+        function labelStatus(status) {
+            const mapa = {
+                pendente: 'Pendente',
+                aprovado: 'Aprovada (Equipe)',
+                confirmado: 'Confirmada (RH)',
+                recusado: 'Recusada'
+            };
+            return mapa[status] || status;
+        }
+
+        function classeEventoStatus(status, temConflito) {
+            if (temConflito) return 'evento-conflito';
+            if (status === 'confirmado') return 'evento-confirmado';
+            if (status === 'aprovado') return 'evento-aprovado';
+            return 'evento-pendente';
+        }
+
+        function obterColaboradorAlvoFormulario() {
+            if (ehAdmin()) {
+                const selId = document.getElementById('feriasColaboradorSelect').value;
+                return listaColaboradores.find(c => c.id === selId) || colaboradorAtual || null;
+            }
+            return colaboradorAtual;
         }
 
         // -----------------------------------------------------------
@@ -1356,7 +1441,7 @@
             };
         }
 
-        // Regra CLT Art. 134 § 3º (Aviso informativo, sem bloquear solicitação)
+        // Regra CLT Art. 134 § 3º (Aviso informativo, sem bloquear programação)
         function verificarRegraCLTInicio(isoInicio) {
             const dt = new Date(isoInicio + "T00:00:00");
             const diaSemana = dt.getDay(); // 0=Dom, 4=Qui, 5=Sex, 6=Sab
@@ -1546,13 +1631,16 @@
                 ? (colaboradorAtual ? `Admin • ${projsStr}` : 'Administrador')
                 : `${eqsStr} • ${projsStr}`;
 
-            document.getElementById('btnAbrirSolicitacao').style.display = colaboradorAtual ? 'inline-block' : 'none';
+            // Admin pode programar para qualquer colaborador cadastrado; analista apenas para si
+            const podeProgramar = colaboradorAtual || (admin && listaColaboradores.length > 0);
+            document.getElementById('btnAbrirSolicitacao').style.display = podeProgramar ? 'inline-block' : 'none';
         }
 
         function renderizarTudo() {
             if (!usuarioLogado || appContent.style.display === 'none') return;
             verificarAlertasTopo();
             renderizarCardsResumo();
+            renderizarAbaAvisos();
             if (visaoCalendario === 'mensal') renderizarCalendario();
             else renderizarGanttAnual();
             renderizarMinhasFerias();
@@ -1566,27 +1654,23 @@
         }
 
         // -----------------------------------------------------------
-        // ALERTAS NO TOPO: FÉRIAS VENCENDO (< 90 DIAS) + DATAS PARCIAIS
+        // ALERTAS NO TOPO E ABA DE AVISOS (VENCIMENTOS & INÍCIOS)
         // -----------------------------------------------------------
-        function verificarAlertasTopo() {
+        function coletarAlertasVencimento(diasAntecedencia = 120) {
             const hoje = new Date();
             hoje.setHours(0, 0, 0, 0);
             const alvoLista = ehAdmin() ? listaColaboradores : (colaboradorAtual ? [colaboradorAtual] : []);
-            const alertasVenc = [];
-            const alertasDataParcial = [];
+            const resultados = [];
 
             alvoLista.forEach(colab => {
                 if (!colab.dataContratacao) return;
                 const parcial = ehContratacaoParcial(colab);
-                if (parcial) {
-                    alertasDataParcial.push(colab.nome);
-                }
-
                 const periodos = gerarPeriodosAquisitivos(colab.dataContratacao, parcial);
+
                 periodos.forEach(p => {
                     const limiteDt = new Date(p.limiteConcessivoISO + "T00:00:00");
                     const diffDias = Math.ceil((limiteDt - hoje) / (1000 * 60 * 60 * 24));
-                    if (diffDias <= 90 && diffDias >= -30) {
+                    if (diffDias <= diasAntecedencia && diffDias >= -60) {
                         const sols = listaSolicitacoes.filter(s =>
                             s.colaboradorId === colab.id &&
                             s.periodoAquisitivo === p.chave &&
@@ -1594,17 +1678,36 @@
                         );
                         const temAbono = sols.some(s => s.abonoPecuniario);
                         const metaDias = temAbono ? 20 : 30;
-                        const agendados = sols.reduce((acc, s) => acc + s.dias, 0);
-                        if (agendados < metaDias) {
-                            alertasVenc.push(`${colab.nome} (ciclo ${p.chave} vence em ${p.limiteConcessivoBR} — faltam ${metaDias - agendados}d)`);
+                        const programados = sols.reduce((acc, s) => acc + s.dias, 0);
+                        const faltantes = metaDias - programados;
+                        if (faltantes > 0) {
+                            resultados.push({
+                                colab,
+                                periodo: p,
+                                diffDias,
+                                faltantes,
+                                metaDias,
+                                programados
+                            });
                         }
                     }
                 });
             });
 
+            return resultados.sort((a, b) => a.diffDias - b.diffDias);
+        }
+
+        function verificarAlertasTopo() {
+            const alertasUrgentes = coletarAlertasVencimento(90);
+            const alvoLista = ehAdmin() ? listaColaboradores : (colaboradorAtual ? [colaboradorAtual] : []);
+            const alertasDataParcial = alvoLista.filter(c => ehContratacaoParcial(c)).map(c => c.nome);
+
             const mensagens = [];
-            if (alertasVenc.length > 0) {
-                mensagens.push(`⚠️ Férias vencendo (< 90 dias): ${alertasVenc.join(' | ')}`);
+            if (alertasUrgentes.length > 0) {
+                const resumo = alertasUrgentes.slice(0, 3).map(a =>
+                    `${a.colab.nome} (ciclo ${a.periodo.chave} — ${a.diffDias < 0 ? 'VENCIDO' : `vence em ${a.diffDias}d`}, faltam ${a.faltantes}d)`
+                ).join(' | ');
+                mensagens.push(`⚠️ Férias vencendo (< 90 dias): ${resumo}${alertasUrgentes.length > 3 ? ` (+${alertasUrgentes.length - 3})` : ''}`);
             }
             if (alertasDataParcial.length > 0) {
                 if (ehAdmin()) {
@@ -1626,11 +1729,100 @@
             }
         }
 
+        function renderizarAbaAvisos() {
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+
+            // 1. Vencimentos (até 120 dias)
+            const vencimentos = coletarAlertasVencimento(120);
+            const tbodyVenc = document.getElementById('tbodyAvisosVencimento');
+
+            if (vencimentos.length === 0) {
+                tbodyVenc.innerHTML = '<tr><td colspan="6" class="mensagem-vazia">Nenhum alerta de vencimento nos próximos 120 dias.</td></tr>';
+            } else {
+                tbodyVenc.innerHTML = vencimentos.map(item => {
+                    let badgeSit = '';
+                    if (item.diffDias < 0) {
+                        badgeSit = `<span class="badge badge-recusado">Vencido há ${Math.abs(item.diffDias)}d</span>`;
+                    } else if (item.diffDias <= 90) {
+                        badgeSit = `<span class="badge badge-conflito">Urgente: vence em ${item.diffDias}d</span>`;
+                    } else {
+                        badgeSit = `<span class="badge badge-conflito-geral">Atenção: vence em ${item.diffDias}d</span>`;
+                    }
+
+                    return `
+                        <tr>
+                            <td><strong>${item.colab.nome}</strong></td>
+                            <td>${getEquipesLista(item.colab).join(', ')}<br><span style="color: var(--text-muted); font-size: 12px;">${getProjetosLista(item.colab).join(', ')}</span></td>
+                            <td><strong>${item.periodo.chave}</strong></td>
+                            <td>${item.periodo.limiteConcessivoBR}</td>
+                            <td><strong style="color: var(--import-color);">${item.faltantes} dias</strong> <span style="font-size:11px; color:var(--text-muted);">(${item.programados}/${item.metaDias}d)</span></td>
+                            <td>${badgeSit}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // 2. Início de Férias Programadas (Em andamento ou iniciando nos próximos 60 dias)
+            const proximas = listaSolicitacoes
+                .filter(s => s.status === 'aprovado' || s.status === 'confirmado')
+                .map(s => {
+                    const dtIni = new Date(s.dataInicio + "T00:00:00");
+                    const dtFim = new Date(s.dataFim + "T00:00:00");
+                    const diasParaInicio = Math.ceil((dtIni - hoje) / (1000 * 60 * 60 * 24));
+                    const emAndamento = hoje >= dtIni && hoje <= dtFim;
+                    return { s, diasParaInicio, emAndamento };
+                })
+                .filter(x => x.emAndamento || (x.diasParaInicio >= 0 && x.diasParaInicio <= 60))
+                .sort((a, b) => a.diasParaInicio - b.diasParaInicio);
+
+            const tbodyIni = document.getElementById('tbodyAvisosInicio');
+            if (proximas.length === 0) {
+                tbodyIni.innerHTML = '<tr><td colspan="6" class="mensagem-vazia">Nenhuma férias programada em andamento ou iniciando nos próximos 60 dias.</td></tr>';
+            } else {
+                tbodyIni.innerHTML = proximas.map(({ s, diasParaInicio, emAndamento }) => {
+                    const colab = listaColaboradores.find(c => c.id === s.colaboradorId);
+                    const eqs = (colab ? getEquipesLista(colab) : getEquipesLista(s)).join(', ');
+                    const projs = (colab ? getProjetosLista(colab) : getProjetosLista(s)).join(', ');
+
+                    let contagemHtml = '';
+                    if (emAndamento) {
+                        contagemHtml = '<span class="badge badge-confirmado">🌴 Em andamento</span>';
+                    } else if (diasParaInicio === 0) {
+                        contagemHtml = '<span class="badge badge-conflito">Começa hoje!</span>';
+                    } else if (diasParaInicio <= 15) {
+                        contagemHtml = `<span class="badge badge-conflito-geral">Começa em ${diasParaInicio} dia(s)</span>`;
+                    } else {
+                        contagemHtml = `<span class="badge badge-pendente">Em ${diasParaInicio} dias</span>`;
+                    }
+
+                    return `
+                        <tr>
+                            <td><strong>${s.colaboradorNome}</strong></td>
+                            <td>${eqs}<br><span style="color: var(--text-muted); font-size: 12px;">${projs}</span></td>
+                            <td>${formatarBR(s.dataInicio)} a ${formatarBR(s.dataFim)}</td>
+                            <td><strong>${s.dias} dias</strong></td>
+                            <td><span class="badge badge-${s.status}">${labelStatus(s.status)}</span></td>
+                            <td>${contagemHtml}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // Badge na aba Avisos
+            const urgentesVenc = vencimentos.filter(v => v.diffDias <= 90).length;
+            const proximas15d = proximas.filter(p => p.emAndamento || p.diasParaInicio <= 15).length;
+            const totalBadge = urgentesVenc + proximas15d;
+            const badgeAvisos = document.getElementById('badgeAvisos');
+            badgeAvisos.textContent = totalBadge;
+            badgeAvisos.style.display = totalBadge > 0 ? 'inline-block' : 'none';
+        }
+
         // -----------------------------------------------------------
         // NAVEGAÇÃO ENTRE ABAS E VISÕES
         // -----------------------------------------------------------
         window.alternarAba = (aba) => {
-            ['calendario', 'aprovacoes', 'cadastros'].forEach(id => {
+            ['calendario', 'avisos', 'aprovacoes', 'cadastros'].forEach(id => {
                 const el = document.getElementById('aba' + id.charAt(0).toUpperCase() + id.slice(1));
                 const btn = document.getElementById('btnAba' + id.charAt(0).toUpperCase() + id.slice(1));
                 if (el) el.style.display = (id === aba) ? 'block' : 'none';
@@ -1697,8 +1889,8 @@
             const container = document.getElementById('cardsResumoColaborador');
             if (!colaboradorAtual) {
                 container.innerHTML = `<div class="card-stat" style="grid-column: 1 / -1;">
-                    <div class="titulo">Perfil Administrador sem vínculo de colaborador</div>
-                    <div class="sub">Cadastre seu próprio e-mail na aba "Colaboradores" caso também deseje solicitar férias por aqui.</div>
+                    <div class="titulo">Perfil Administrador</div>
+                    <div class="sub">Você pode programar férias para qualquer colaborador cadastrado clicando em "Programar Férias" ou em um dia no calendário.</div>
                 </div>`;
                 return;
             }
@@ -1735,7 +1927,7 @@
                 <div class="card-stat">
                     <div class="titulo">Saldo Disponível (${periodoAtual.chave})</div>
                     <div class="valor" style="color: ${saldo > 0 ? 'var(--verde-claro)' : 'var(--text-muted)'};">${saldo} dias</div>
-                    <div class="sub">Agendados: ${diasUsados}/${metaDias}d ${temAbono ? '(+10d abono)' : ''}</div>
+                    <div class="sub">Programados: ${diasUsados}/${metaDias}d ${temAbono ? '(+10d abono)' : ''}</div>
                 </div>
                 <div class="card-stat">
                     <div class="titulo">Períodos Utilizados</div>
@@ -1798,11 +1990,11 @@
                 ...obterFeriadosNacionais(ano + 1)
             };
 
-            // Verifica se há seleção em andamento no formulário para mostrar preview visual
             const painelAberto = document.getElementById('painelSolicitacao').style.display !== 'none';
-            const previewIni = painelAberto && colaboradorAtual ? document.getElementById('feriasInicio').value : '';
-            const previewFim = painelAberto && colaboradorAtual ? document.getElementById('feriasFim').value : '';
-            const primeiroNomeLogado = colaboradorAtual ? (colaboradorAtual.nome || '').split(' ')[0] : '';
+            const colabAlvo = painelAberto ? obterColaboradorAlvoFormulario() : null;
+            const previewIni = painelAberto && colabAlvo ? document.getElementById('feriasInicio').value : '';
+            const previewFim = painelAberto && colabAlvo ? document.getElementById('feriasFim').value : '';
+            const primeiroNomeAlvo = colabAlvo ? (colabAlvo.nome || '').split(' ')[0] : '';
 
             const solicitacoesVisiveis = obterSolicitacoesFiltradasCalendario();
             const diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -1820,18 +2012,17 @@
                 const feriadoNome = feriadosAno[iso];
                 const ehHoje = iso === hojeISO;
 
-                // Lógica de destaque da pré-seleção do usuário
                 let noPreview = false;
                 let textoPreview = '';
                 if (previewIni) {
                     if (previewFim && previewFim >= previewIni) {
                         if (iso >= previewIni && iso <= previewFim) {
                             noPreview = true;
-                            textoPreview = `📝 ${primeiroNomeLogado} (Selecionado)`;
+                            textoPreview = `📝 ${primeiroNomeAlvo} (Selecionado)`;
                         }
                     } else if (iso === previewIni) {
                         noPreview = true;
-                        textoPreview = `📍 ${primeiroNomeLogado} (Início)`;
+                        textoPreview = `📍 ${primeiroNomeAlvo} (Início)`;
                     }
                 }
 
@@ -1851,8 +2042,8 @@
 
                 if (noPreview) {
                     const tipPreview = previewFim && previewFim >= previewIni
-                        ? `Sua seleção: ${formatarBR(previewIni)} a ${formatarBR(previewFim)}`
-                        : `Data de início selecionada: ${formatarBR(previewIni)} — clique na data de término`;
+                        ? `Seleção para ${colabAlvo.nome}: ${formatarBR(previewIni)} a ${formatarBR(previewFim)}`
+                        : `Início selecionado (${formatarBR(previewIni)}) — clique na data de término`;
                     eventosHtml += `<div class="evento-ferias evento-preview" title="${tipPreview}">${textoPreview}</div>`;
                 }
 
@@ -1861,11 +2052,11 @@
                     const projs = colab ? getProjetosLista(colab) : getProjetosLista(ev);
                     const projsStr = projs.join(', ');
                     const conflito = analisarConflitos(ev.colaboradorId, projs, ev.dataInicio, ev.dataFim, ev.id);
-                    let classeEv = ev.status === 'aprovado' ? 'evento-aprovado' : 'evento-pendente';
-                    if (conflito.temConflito) classeEv = 'evento-conflito';
+                    const classeEv = classeEventoStatus(ev.status, conflito.temConflito);
                     const primeiroNome = (ev.colaboradorNome || '').split(' ')[0];
-                    const tooltip = `${ev.colaboradorNome} (${projsStr}) • ${formatarBR(ev.dataInicio)} a ${formatarBR(ev.dataFim)} [${ev.status.toUpperCase()}]${conflito.temConflito ? ' - COM CONFLITO' : ''}`;
-                    eventosHtml += `<div class="evento-ferias ${classeEv}" title="${tooltip}">${conflito.temConflito ? '⚠️ ' : ''}${primeiroNome} (${projsStr})</div>`;
+                    const prefixo = conflito.temConflito ? '⚠️ ' : (ev.status === 'confirmado' ? '✔ ' : '');
+                    const tooltip = `${ev.colaboradorNome} (${projsStr}) • ${formatarBR(ev.dataInicio)} a ${formatarBR(ev.dataFim)} [${labelStatus(ev.status)}]${conflito.temConflito ? ' - COM CONFLITO' : ''}`;
+                    eventosHtml += `<div class="evento-ferias ${classeEv}" title="${tooltip}">${prefixo}${primeiroNome} (${projsStr})</div>`;
                 });
 
                 html += `
@@ -1910,11 +2101,10 @@
 
                         const pills = noMes.map(s => {
                             const conflito = analisarConflitos(s.colaboradorId, projs, s.dataInicio, s.dataFim, s.id);
-                            let cls = s.status === 'aprovado' ? 'evento-aprovado' : 'evento-pendente';
-                            if (conflito.temConflito) cls = 'evento-conflito';
+                            const cls = classeEventoStatus(s.status, conflito.temConflito);
                             const dIni = s.dataInicio.split('-')[2];
                             const dFim = s.dataFim.split('-')[2];
-                            const tip = `${formatarBR(s.dataInicio)} a ${formatarBR(s.dataFim)} (${s.dias}d) - ${s.status.toUpperCase()}`;
+                            const tip = `${formatarBR(s.dataInicio)} a ${formatarBR(s.dataFim)} (${s.dias}d) - ${labelStatus(s.status)}`;
                             return `<span class="gantt-pill ${cls}" title="${tip}">${dIni}–${dFim} (${s.dias}d)</span>`;
                         }).join('');
 
@@ -1929,7 +2119,7 @@
         }
 
         window.clicarDiaCalendario = (iso) => {
-            if (!colaboradorAtual) return;
+            if (!colaboradorAtual && !(ehAdmin() && listaColaboradores.length > 0)) return;
             const painel = document.getElementById('painelSolicitacao');
             if (painel.style.display === 'none') {
                 abrirFormularioFerias(iso);
@@ -1954,7 +2144,7 @@
         // -----------------------------------------------------------
         window.exportarFeriasCSV = () => {
             const lista = obterSolicitacoesFiltradasCalendario();
-            if (lista.length === 0) return alert("Não há férias para exportar com os filtros atuais.");
+            if (lista.length === 0) return alert("Não há férias programadas para exportar com os filtros atuais.");
 
             let csv = "\uFEFFColaborador;Equipes;Projetos;Período Aquisitivo;Início;Término;Dias;Abono (10d);Status;Observação\n";
             lista.forEach(s => {
@@ -1962,14 +2152,14 @@
                 const eqs = (colab ? getEquipesLista(colab) : getEquipesLista(s)).join(', ');
                 const projs = (colab ? getProjetosLista(colab) : getProjetosLista(s)).join(', ');
                 const clean = (t) => (t || '').replace(/"/g, '""').replace(/(\r\n|\n|\r)/gm, " ");
-                csv += `"${clean(s.colaboradorNome)}";"${clean(eqs)}";"${clean(projs)}";"${s.periodoAquisitivo}";"${formatarBR(s.dataInicio)}";"${formatarBR(s.dataFim)}";"${s.dias}";"${s.abonoPecuniario ? 'Sim' : 'Não'}";"${s.status.toUpperCase()}";"${clean(s.observacao)}"\n`;
+                csv += `"${clean(s.colaboradorNome)}";"${clean(eqs)}";"${clean(projs)}";"${s.periodoAquisitivo}";"${formatarBR(s.dataInicio)}";"${formatarBR(s.dataFim)}";"${s.dias}";"${s.abonoPecuniario ? 'Sim' : 'Não'}";"${labelStatus(s.status)}";"${clean(s.observacao)}"\n`;
             });
 
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
             link.href = url;
-            link.download = `Relatorio_Ferias_${formatarISO(new Date())}.csv`;
+            link.download = `Programacao_Ferias_${formatarISO(new Date())}.csv`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -1977,13 +2167,13 @@
 
         window.copiarFeriasTeams = () => {
             const lista = obterSolicitacoesFiltradasCalendario();
-            if (lista.length === 0) return alert("Não há férias para copiar com os filtros atuais.");
+            if (lista.length === 0) return alert("Não há férias programadas para copiar com os filtros atuais.");
 
             const hora = new Date().getHours();
             const saudacao = hora < 12 ? "bom dia" : hora < 18 ? "boa tarde" : "boa noite";
 
             let html = `<div style="font-family:'Segoe UI',Arial,sans-serif; margin-bottom:12px;">
-                Pessoal, ${saudacao},<br><br>Segue o cronograma de férias atualizado:
+                Pessoal, ${saudacao},<br><br>Segue a programação de férias atualizada:
             </div>
             <table style="border-collapse:collapse; width:100%; font-family:'Segoe UI',Arial,sans-serif; border:1px solid #d1d1d1;">
                 <thead style="background-color:#f3f2f1;">
@@ -2004,7 +2194,7 @@
                     <td style="border:1px solid #edebe9; padding:8px;">${projs}</td>
                     <td style="border:1px solid #edebe9; padding:8px;">${formatarBR(s.dataInicio)} a ${formatarBR(s.dataFim)}</td>
                     <td style="border:1px solid #edebe9; padding:8px;">${s.dias} dias${s.abonoPecuniario ? ' (+10d abono)' : ''}</td>
-                    <td style="border:1px solid #edebe9; padding:8px;">${s.status.toUpperCase()}</td>
+                    <td style="border:1px solid #edebe9; padding:8px;">${labelStatus(s.status)}</td>
                 </tr>`;
             });
             html += `</tbody></table>`;
@@ -2022,25 +2212,52 @@
             sel.addRange(range);
             try {
                 document.execCommand("copy");
-                alert("Tabela de férias copiada para o Teams!");
+                alert("Tabela de programação de férias copiada para o Teams!");
             } catch { alert("Erro ao copiar."); }
             document.body.removeChild(tempDiv);
         };
 
         // -----------------------------------------------------------
-        // FORMULÁRIO DE SOLICITAÇÃO & REGRAS DE NEGÓCIO + CLT + ABONO
+        // FORMULÁRIO DE PROGRAMAÇÃO & REGRAS DE NEGÓCIO + CLT + ABONO
         // -----------------------------------------------------------
-        window.abrirFormularioFerias = (dataInicialSugerida = '') => {
-            if (!colaboradorAtual) return alert("Seu usuário não possui cadastro de colaborador vinculado.");
-            document.getElementById('formFerias').reset();
-            document.getElementById('feriasColaboradorNome').value = colaboradorAtual.nome;
+        function carregarDadosColaboradorNoFormulario(colab) {
+            if (!colab) return;
             document.getElementById('feriasEquipeProjeto').value =
-                `${getEquipesLista(colaboradorAtual).join(', ')} • ${getProjetosLista(colaboradorAtual).join(', ')}`;
+                `${getEquipesLista(colab).join(', ')} • ${getProjetosLista(colab).join(', ')}`;
 
             const selectPer = document.getElementById('feriasPeriodoAquisitivo');
-            const periodos = gerarPeriodosAquisitivos(colaboradorAtual.dataContratacao, ehContratacaoParcial(colaboradorAtual));
+            const periodos = gerarPeriodosAquisitivos(colab.dataContratacao, ehContratacaoParcial(colab));
             selectPer.innerHTML = periodos.map(p => `<option value="${p.chave}">${p.label}</option>`).join('');
             if (periodos[1]) selectPer.value = periodos[1].chave;
+        }
+
+        window.abrirFormularioFerias = (dataInicialSugerida = '') => {
+            const admin = ehAdmin();
+            if (!colaboradorAtual && !(admin && listaColaboradores.length > 0)) {
+                return alert("Nenhum colaborador cadastrado para programar férias.");
+            }
+
+            document.getElementById('formFerias').reset();
+
+            const selColab = document.getElementById('feriasColaboradorSelect');
+            const inputColab = document.getElementById('feriasColaboradorNome');
+
+            if (admin) {
+                selColab.style.display = 'block';
+                selColab.required = true;
+                inputColab.style.display = 'none';
+                selColab.innerHTML = listaColaboradores.map(c =>
+                    `<option value="${c.id}">${c.nome} (${getProjetosLista(c).join(', ')})</option>`
+                ).join('');
+                selColab.value = colaboradorAtual ? colaboradorAtual.id : listaColaboradores[0].id;
+                carregarDadosColaboradorNoFormulario(obterColaboradorAlvoFormulario());
+            } else {
+                selColab.style.display = 'none';
+                selColab.required = false;
+                inputColab.style.display = 'block';
+                inputColab.value = colaboradorAtual.nome;
+                carregarDadosColaboradorNoFormulario(colaboradorAtual);
+            }
 
             if (dataInicialSugerida) document.getElementById('feriasInicio').value = dataInicialSugerida;
 
@@ -2055,6 +2272,12 @@
             if (visaoCalendario === 'mensal') renderizarCalendario();
         };
 
+        document.getElementById('feriasColaboradorSelect').addEventListener('change', () => {
+            carregarDadosColaboradorNoFormulario(obterColaboradorAlvoFormulario());
+            validarFormularioFerias();
+            if (visaoCalendario === 'mensal') renderizarCalendario();
+        });
+
         ['feriasPeriodoAquisitivo', 'feriasInicio', 'feriasFim', 'chkAbonoPecuniario', 'chkCienteConflito'].forEach(id => {
             document.getElementById(id).addEventListener('change', () => {
                 validarFormularioFerias();
@@ -2065,6 +2288,7 @@
         });
 
         function validarFormularioFerias() {
+            const colabAlvo = obterColaboradorAlvoFormulario();
             const btnEnviar = document.getElementById('btnEnviarSolicitacao');
             const listaVal = document.getElementById('listaValidacoes');
             const alertaConf = document.getElementById('alertaConflito');
@@ -2073,17 +2297,22 @@
             const chkAbono = document.getElementById('chkAbonoPecuniario');
             const inputDiasRestantes = document.getElementById('feriasDiasRestantes');
 
+            if (!colabAlvo) {
+                btnEnviar.disabled = true;
+                validacaoAtualOk = false;
+                return;
+            }
+
             const periodo = document.getElementById('feriasPeriodoAquisitivo').value;
             const ini = document.getElementById('feriasInicio').value;
             const fim = document.getElementById('feriasFim').value;
 
             const existentes = listaSolicitacoes.filter(s =>
-                s.colaboradorId === colaboradorAtual.id &&
+                s.colaboradorId === colabAlvo.id &&
                 s.periodoAquisitivo === periodo &&
                 s.status !== 'recusado'
             );
 
-            // Se já existe abono marcado no ciclo, mantém marcado e travado
             const cicloJaTemAbono = existentes.some(s => s.abonoPecuniario);
             if (cicloJaTemAbono) {
                 chkAbono.checked = true;
@@ -2094,8 +2323,8 @@
 
             const usandoAbono = chkAbono.checked;
             const metaDescanso = usandoAbono ? 20 : 30;
-            const diasJaAgendados = existentes.reduce((acc, s) => acc + s.dias, 0);
-            const saldoAntes = Math.max(0, metaDescanso - diasJaAgendados);
+            const diasJaProgramados = existentes.reduce((acc, s) => acc + s.dias, 0);
+            const saldoAntes = Math.max(0, metaDescanso - diasJaProgramados);
 
             if (!ini || !fim) {
                 document.getElementById('feriasQtdDias').value = '0 dias';
@@ -2104,8 +2333,8 @@
                 let msgInicial = ini
                     ? `<span style="color: var(--template-color); font-weight: 600;">📍 Início selecionado (${formatarBR(ini)}). Agora clique na data de término no calendário.</span>`
                     : '<span style="color: var(--text-muted);">Informe a data de início e término para validar as regras.</span>';
-                if (ehContratacaoParcial(colaboradorAtual)) {
-                    msgInicial = `<div class="regra-item regra-aviso">⚠️ Sua data de contratação está apenas com Mês/Ano (${formatarContratacaoBR(colaboradorAtual)}). Atualize o dia exato assim que possível.</div>` + msgInicial;
+                if (ehContratacaoParcial(colabAlvo)) {
+                    msgInicial = `<div class="regra-item regra-aviso">⚠️ A data de contratação de ${colabAlvo.nome} está apenas com Mês/Ano (${formatarContratacaoBR(colabAlvo)}). Atualize o dia exato assim que possível.</div>` + msgInicial;
                 }
                 listaVal.innerHTML = msgInicial;
                 alertaConf.style.display = 'none';
@@ -2117,11 +2346,10 @@
             const dias = calcularDiasInclusivos(ini, fim);
             document.getElementById('feriasQtdDias').value = dias > 0 ? `${dias} dias` : 'Inválido';
 
-            const qtdJaAgendada = existentes.length;
-            const totalComNovo = diasJaAgendados + Math.max(0, dias);
+            const qtdJaProgramada = existentes.length;
+            const totalComNovo = diasJaProgramados + Math.max(0, dias);
             const saldoRestante = metaDescanso - totalComNovo;
 
-            // Atualiza o campo "Dias Restantes no Período" em tempo real
             if (dias <= 0) {
                 inputDiasRestantes.value = `${saldoAntes} dias disponíveis`;
                 inputDiasRestantes.style.color = 'var(--text-muted)';
@@ -2134,12 +2362,12 @@
             }
 
             const sobrepoeProprias = listaSolicitacoes.some(s =>
-                s.colaboradorId === colaboradorAtual.id &&
+                s.colaboradorId === colabAlvo.id &&
                 s.status !== 'recusado' &&
                 datasSeSobrepoem(ini, fim, s.dataInicio, s.dataFim)
             );
 
-            const novoNumeroPeriodo = qtdJaAgendada + 1;
+            const novoNumeroPeriodo = qtdJaProgramada + 1;
             const todosOsPeriodos = [...existentes.map(e => e.dias), dias];
             const jaTemPeriodo14 = todosOsPeriodos.some(d => d >= 14);
 
@@ -2147,13 +2375,13 @@
             const avisos = [];
             const checks = [];
 
-            if (ehContratacaoParcial(colaboradorAtual)) {
-                avisos.push(`Data de contratação parcial (${formatarContratacaoBR(colaboradorAtual)}): lembre-se de atualizar o dia exato no cadastro.`);
+            if (ehContratacaoParcial(colabAlvo)) {
+                avisos.push(`Data de contratação parcial (${formatarContratacaoBR(colabAlvo)}): lembre-se de atualizar o dia exato no cadastro.`);
             }
 
             // 1. Datas válidas + sobreposição própria
             if (dias <= 0) erros.push("A data de término deve ser igual ou posterior à data de início.");
-            if (sobrepoeProprias) erros.push("Você já possui um período de férias solicitado/aprovado nestas datas.");
+            if (sobrepoeProprias) erros.push("Este colaborador já possui um período de férias programado nestas datas.");
 
             // 2. Regra CLT 2 dias antes de feriado ou DSR (apenas aviso)
             if (dias > 0) {
@@ -2168,7 +2396,7 @@
 
             // 4. Máximo de 3 períodos
             if (novoNumeroPeriodo <= 3) checks.push(`Este será o ${novoNumeroPeriodo}º de no máximo 3 períodos no ciclo ${periodo}.`);
-            else erros.push(`Você já atingiu o limite máximo de 3 períodos para o ciclo ${periodo}.`);
+            else erros.push(`Limite máximo de 3 períodos atingido para o ciclo ${periodo}.`);
 
             // 5. Soma de 30 dias (ou 20 + 10 abono)
             if (totalComNovo > metaDescanso) {
@@ -2176,7 +2404,7 @@
             } else if (novoNumeroPeriodo === 3 && saldoRestante !== 0) {
                 erros.push(`Como este é o 3º e último período permitido, ele deve completar exatamente ${metaDescanso} dias (faltariam ${saldoRestante} dias).`);
             } else if (saldoRestante > 0 && saldoRestante < 7) {
-                erros.push(`Este agendamento deixaria um saldo residual de ${saldoRestante} dia(s), o que impede um próximo período (mínimo 7 dias).${usandoAbono ? ' Com abono de 10 dias, agende os 20 dias corridos.' : ''}`);
+                erros.push(`Esta programação deixaria um saldo residual de ${saldoRestante} dia(s), impedindo um próximo período (mínimo 7 dias).${usandoAbono ? ' Com abono de 10 dias, programe os 20 dias corridos.' : ''}`);
             } else {
                 checks.push(`Soma no ciclo ${periodo}: ${totalComNovo}/${metaDescanso} dias${usandoAbono ? ' (+10d abono = 30d)' : ''} — restam ${saldoRestante} dias.`);
             }
@@ -2185,9 +2413,9 @@
             if (jaTemPeriodo14) {
                 checks.push("Regra de ao menos um período de 14 dias ou mais atendida.");
             } else if (novoNumeroPeriodo === 3 || saldoRestante < 14) {
-                erros.push(`É obrigatório ter ao menos um período de 14 dias no ciclo ${periodo}. Com este agendamento restariam apenas ${saldoRestante} dias.`);
+                erros.push(`É obrigatório ter ao menos um período de 14 dias no ciclo ${periodo}. Com esta programação restariam apenas ${saldoRestante} dias.`);
             } else {
-                checks.push(`Ainda é possível agendar um período de 14+ dias com o saldo restante (${saldoRestante} dias).`);
+                checks.push(`Ainda é possível programar um período de 14+ dias com o saldo restante (${saldoRestante} dias).`);
             }
 
             listaVal.innerHTML =
@@ -2195,8 +2423,8 @@
                 avisos.map(a => `<div class="regra-item regra-aviso">⚠️ ${a}</div>`).join('') +
                 checks.map(c => `<div class="regra-item regra-ok">✅ ${c}</div>`).join('');
 
-            // Conflito com outros analistas (considerando todos os projetos do colaborador)
-            conflitoAtual = analisarConflitos(colaboradorAtual.id, getProjetosLista(colaboradorAtual), ini, fim);
+            // Conflito com outros analistas
+            conflitoAtual = analisarConflitos(colabAlvo.id, getProjetosLista(colabAlvo), ini, fim);
 
             if (conflitoAtual.temConflito && dias > 0) {
                 alertaConf.style.display = 'block';
@@ -2204,7 +2432,7 @@
                     const tagProj = d.mesmoProjeto
                         ? `<strong style="color: var(--danger-color);">[MESMO PROJETO: ${d.projetosEmComum.join(', ')}]</strong>`
                         : `[Projetos: ${d.projetos.join(', ')} | Equipes: ${d.equipes.join(', ')}]`;
-                    return `• <strong>${d.nome}</strong> ${tagProj} — ${formatarBR(d.dataInicio)} a ${formatarBR(d.dataFim)} (${d.status})`;
+                    return `• <strong>${d.nome}</strong> ${tagProj} — ${formatarBR(d.dataInicio)} a ${formatarBR(d.dataFim)} (${labelStatus(d.status)})`;
                 }).join('<br>');
                 textoConf.innerHTML = `Há sobreposição com as férias de:<br>${linhas}`;
             } else {
@@ -2222,16 +2450,20 @@
             validarFormularioFerias();
             if (!validacaoAtualOk) return;
 
+            const colabAlvo = obterColaboradorAlvoFormulario();
+            if (!colabAlvo) return;
+
             loading.style.display = 'flex';
             const ini = document.getElementById('feriasInicio').value;
             const fim = document.getElementById('feriasFim').value;
-            const eqs = getEquipesLista(colaboradorAtual);
-            const projs = getProjetosLista(colaboradorAtual);
+            const eqs = getEquipesLista(colabAlvo);
+            const projs = getProjetosLista(colabAlvo);
 
             const payload = {
-                colaboradorId: colaboradorAtual.id,
-                colaboradorNome: colaboradorAtual.nome,
-                colaboradorEmail: colaboradorAtual.email.toLowerCase(),
+                colaboradorId: colabAlvo.id,
+                colaboradorNome: colabAlvo.nome,
+                colaboradorEmail: colabAlvo.email.toLowerCase(),
+                criadoPor: usuarioLogado.email.toLowerCase(),
                 equipes: eqs,
                 projetos: projs,
                 equipe: eqs.join(', '),
@@ -2249,17 +2481,17 @@
 
             try {
                 await addDoc(colSolicitacoes, payload);
-                await registrarLog('SOLICITACAO_CRIADA', payload);
+                await registrarLog('PROGRAMACAO_CRIADA', payload);
                 fecharFormularioFerias();
             } catch (err) {
-                alert("Erro ao enviar solicitação: " + err.message);
+                alert("Erro ao enviar programação: " + err.message);
             } finally {
                 loading.style.display = 'none';
             }
         });
 
         // -----------------------------------------------------------
-        // MINHAS SOLICITAÇÕES
+        // MINHAS PROGRAMAÇÕES
         // -----------------------------------------------------------
         function renderizarMinhasFerias() {
             const tbody = document.getElementById('tbodyMinhasFerias');
@@ -2270,7 +2502,7 @@
 
             const minhas = listaSolicitacoes.filter(s => s.colaboradorId === colaboradorAtual.id);
             if (minhas.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" class="mensagem-vazia">Você ainda não possui solicitações de férias registradas.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" class="mensagem-vazia">Você ainda não possui programações de férias registradas.</td></tr>';
                 return;
             }
 
@@ -2283,6 +2515,7 @@
 
                 let detalhesHtml = s.observacao ? `<div>${s.observacao}</div>` : '';
                 if (s.abonoPecuniario) detalhesHtml += `<span class="badge badge-abono">Abono: +10 dias vendidos</span> `;
+                if (s.status === 'aprovado') detalhesHtml += `<div style="font-size: 11px; color: var(--teams-color); margin-top: 3px;">✔ Equipe aprovou — aguardando confirmação do RH no sistema da empresa</div>`;
                 if (s.justificativaRecusa) detalhesHtml += `<div style="color: var(--danger-color); font-size: 12px;">Motivo recusa: ${s.justificativaRecusa}</div>`;
                 if (conflito.temConflito) {
                     const cls = conflito.mesmoProjeto ? 'badge-conflito' : 'badge-conflito-geral';
@@ -2296,7 +2529,7 @@
                         <td>${formatarBR(s.dataInicio)}</td>
                         <td>${formatarBR(s.dataFim)}</td>
                         <td><strong>${s.dias} dias</strong></td>
-                        <td><span class="badge badge-${s.status}">${s.status}</span></td>
+                        <td><span class="badge badge-${s.status}">${labelStatus(s.status)}</span></td>
                         <td>${detalhesHtml || '-'}</td>
                         <td style="text-align: center;">
                             ${s.status === 'pendente'
@@ -2309,17 +2542,17 @@
         }
 
         window.cancelarSolicitacao = async (id) => {
-            if (!confirm("Deseja cancelar e remover esta solicitação pendente?")) return;
+            if (!confirm("Deseja cancelar e remover esta programação pendente?")) return;
             loading.style.display = 'flex';
             try {
                 await deleteDoc(doc(db, "ferias_solicitacoes", id));
-                await registrarLog('SOLICITACAO_CANCELADA', { id });
+                await registrarLog('PROGRAMACAO_CANCELADA', { id });
             } catch { alert("Erro ao cancelar."); }
             loading.style.display = 'none';
         };
 
         // -----------------------------------------------------------
-        // PAINEL DE APROVAÇÕES (ADMIN)
+        // PAINEL DE APROVAÇÕES (EQUIPE) & CONFIRMAÇÕES (RH)
         // -----------------------------------------------------------
         document.getElementById('filtroStatusAprovacao').addEventListener('change', renderizarAprovacoes);
 
@@ -2335,7 +2568,7 @@
 
             const tbody = document.getElementById('tbodyAprovacoes');
             if (filtradas.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="8" class="mensagem-vazia">Nenhuma solicitação encontrada para este filtro.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="8" class="mensagem-vazia">Nenhuma programação encontrada para este filtro.</td></tr>';
                 return;
             }
 
@@ -2363,6 +2596,18 @@
                     `;
                 }
 
+                let botoesHtml = '';
+                if (s.status === 'pendente' || s.status === 'recusado') {
+                    botoesHtml += `<button class="btn-pequeno btn-aprovar" onclick="decidirSolicitacao('${s.id}', 'aprovado')" title="Aprovar período na equipe">Aprovar</button>`;
+                }
+                if (s.status === 'aprovado') {
+                    botoesHtml += `<button class="btn-pequeno btn-confirmar" onclick="decidirSolicitacao('${s.id}', 'confirmado')" title="Confirmar após aprovação do RH no sistema da empresa">Confirmar (RH)</button>`;
+                }
+                if (s.status !== 'recusado') {
+                    botoesHtml += `<button class="btn-pequeno btn-recusar" onclick="decidirSolicitacao('${s.id}', 'recusado')">Recusar</button>`;
+                }
+                botoesHtml += `<button class="btn-pequeno" onclick="excluirSolicitacaoAdmin('${s.id}')" title="Excluir registro">🗑️</button>`;
+
                 return `
                     <tr>
                         <td style="white-space: nowrap;">${formatarDataHoraBR(s.criadoEm)}</td>
@@ -2376,16 +2621,10 @@
                         <td>${formatarBR(s.dataInicio)} a ${formatarBR(s.dataFim)}<br><strong>(${s.dias} dias)</strong></td>
                         <td>${conflitoHtml}</td>
                         <td>
-                            <span class="badge badge-${s.status}">${s.status}</span>
+                            <span class="badge badge-${s.status}">${labelStatus(s.status)}</span>
                             ${s.justificativaRecusa ? `<div style="font-size: 11px; color: var(--danger-color); margin-top: 3px;">${s.justificativaRecusa}</div>` : ''}
                         </td>
-                        <td>
-                            <div class="acoes-container">
-                                ${s.status !== 'aprovado' ? `<button class="btn-pequeno btn-aprovar" onclick="decidirSolicitacao('${s.id}', 'aprovado')">Aprovar</button>` : ''}
-                                ${s.status !== 'recusado' ? `<button class="btn-pequeno btn-recusar" onclick="decidirSolicitacao('${s.id}', 'recusado')">Recusar</button>` : ''}
-                                <button class="btn-pequeno" onclick="excluirSolicitacaoAdmin('${s.id}')" title="Excluir registro">🗑️</button>
-                            </div>
-                        </td>
+                        <td><div class="acoes-container">${botoesHtml}</div></td>
                     </tr>
                 `;
             }).join('');
@@ -2396,19 +2635,24 @@
             if (novoStatus === 'recusado') justificativa = prompt("Informe o motivo da recusa (opcional):") || '';
             loading.style.display = 'flex';
             try {
-                await updateDoc(doc(db, "ferias_solicitacoes", id), {
+                const updateData = {
                     status: novoStatus,
                     justificativaRecusa: novoStatus === 'recusado' ? justificativa : '',
                     avaliadoPor: usuarioLogado.email,
                     avaliadoEm: new Date().toISOString()
-                });
+                };
+                if (novoStatus === 'confirmado') {
+                    updateData.confirmadoPor = usuarioLogado.email;
+                    updateData.confirmadoEm = new Date().toISOString();
+                }
+                await updateDoc(doc(db, "ferias_solicitacoes", id), updateData);
                 await registrarLog('DECISAO_FERIAS', { id, novoStatus, justificativa });
             } catch { alert("Erro ao atualizar status."); }
             loading.style.display = 'none';
         };
 
         window.excluirSolicitacaoAdmin = async (id) => {
-            if (!confirm("Excluir permanentemente esta solicitação de férias?")) return;
+            if (!confirm("Excluir permanentemente esta programação de férias?")) return;
             loading.style.display = 'flex';
             try {
                 await deleteDoc(doc(db, "ferias_solicitacoes", id));
