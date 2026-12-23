@@ -135,6 +135,44 @@
             font-weight: bold;
         }
 
+        /* Banner Modo Visualização de Analista */
+        .banner-simulacao {
+            background: linear-gradient(90deg, var(--teams-color), var(--edit-color));
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            font-size: 14px;
+        }
+        .banner-simulacao button {
+            background: #fff;
+            color: var(--teams-color);
+            border: none;
+            padding: 7px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        .banner-simulacao button:hover { opacity: 0.9; }
+
+        .select-visao-analista {
+            width: auto;
+            padding: 7px 10px;
+            font-size: 13px;
+            border-radius: 6px;
+            border: 1px solid var(--edit-color);
+            color: var(--edit-color);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
         /* Tela de Login / Acesso Negado */
         #telaLogin, #telaAcessoNegado {
             position: fixed;
@@ -196,7 +234,7 @@
         .navbar-brand { display: flex; align-items: center; gap: 15px; }
         .titulo-container { display: flex; align-items: center; gap: 10px; }
         .navbar-brand h1 { margin: 0; font-size: 22px; color: var(--claro-red); }
-        .navbar-right { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+        .navbar-right { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
 
         /* Dropdown Links */
         .dropdown { position: relative; display: inline-block; }
@@ -241,7 +279,7 @@
             align-items: center;
             gap: 15px;
             border-left: 2px solid var(--border-light);
-            padding-left: 20px;
+            padding-left: 15px;
         }
         .user-info { display: flex; align-items: center; gap: 10px; font-size: 14px; }
         .user-avatar { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--claro-red); }
@@ -714,6 +752,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            font-size: 15px;
         }
         .btn-icone:hover { background-color: var(--border-light); transform: scale(1.08); }
 
@@ -850,6 +889,11 @@
                 </div>
             </div>
             <div class="navbar-right">
+                <!-- Seletor de Visão de Analista (Apenas para Admin Real) -->
+                <select id="selectVisaoAnalista" class="select-visao-analista" style="display: none;" title="Simular a visualização de um analista">
+                    <option value="">👁️ Ver como: Minha visão (Admin)</option>
+                </select>
+
                 <div class="dropdown">
                     <button class="dropbtn">Links úteis ▼</button>
                     <div class="dropdown-content">
@@ -870,6 +914,14 @@
                     <button id="btnLogout" class="btn-logout">Sair</button>
                 </div>
             </div>
+        </div>
+
+        <!-- BANNER DE MODO VISUALIZAÇÃO DE ANALISTA -->
+        <div id="bannerSimulacao" class="banner-simulacao">
+            <div>
+                <strong>👁️ Modo Visualização de Analista:</strong> Você está vendo o sistema exatamente como <strong id="nomeAnalistaSimulado"></strong>.
+            </div>
+            <button type="button" onclick="sairSimulacaoAnalista()">✕ Voltar para minha visão</button>
         </div>
 
         <!-- ABAS DE NAVEGAÇÃO -->
@@ -1035,7 +1087,7 @@
 
             <!-- Tabela: Minhas Programações -->
             <div class="painel">
-                <h2>Minhas Programações de Férias</h2>
+                <h2 id="tituloMinhasFerias">Minhas Programações de Férias</h2>
                 <div class="tabela-container">
                     <table>
                         <thead>
@@ -1235,7 +1287,7 @@
             </div>
         </div>
 
-        <div class="rodape-versao">Programação de Férias • /SYSMAP/ferias • v02.00.000</div>
+        <div class="rodape-versao">Programação de Férias • /SYSMAP/ferias • v02.02.000</div>
     </div>
 
     <script type="module">
@@ -1301,7 +1353,9 @@
 
         // Estado Global
         let usuarioLogado = null;
+        let colaboradorReal = null;
         let colaboradorAtual = null;
+        let idSimulacaoAnalista = null;
         let listaColaboradores = [];
         let listaSolicitacoes = [];
         let listaEquipes = [];
@@ -1320,7 +1374,7 @@
         const appContent = document.getElementById('appContent');
 
         // -----------------------------------------------------------
-        // HELPERS GERAIS
+        // HELPERS GERAIS & SIMULAÇÃO DE ANALISTA
         // -----------------------------------------------------------
         function getEquipesLista(obj) {
             if (!obj) return [];
@@ -1379,12 +1433,56 @@
             return 'evento-pendente';
         }
 
+        function ehAdminReal() {
+            if (!usuarioLogado) return false;
+            const email = usuarioLogado.email.toLowerCase();
+            if (SUPER_USERS.includes(email)) return true;
+            return colaboradorReal && colaboradorReal.perfil === 'admin';
+        }
+
+        function ehAdmin() {
+            if (idSimulacaoAnalista) return false;
+            return ehAdminReal();
+        }
+
         function obterColaboradorAlvoFormulario() {
             if (ehAdmin()) {
                 const selId = document.getElementById('feriasColaboradorSelect').value;
                 return listaColaboradores.find(c => c.id === selId) || colaboradorAtual || null;
             }
             return colaboradorAtual;
+        }
+
+        window.simularVisaoAnalista = (colabId) => {
+            if (!ehAdminReal()) return;
+            idSimulacaoAnalista = colabId || null;
+            fecharFormularioFerias();
+            verificarPermissaoAcesso();
+            if (idSimulacaoAnalista) {
+                alternarAba('calendario');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            renderizarTudo();
+        };
+
+        window.sairSimulacaoAnalista = () => {
+            simularVisaoAnalista(null);
+        };
+
+        document.getElementById('selectVisaoAnalista').addEventListener('change', (e) => {
+            simularVisaoAnalista(e.target.value || null);
+        });
+
+        function atualizarSeletorVisaoAnalista() {
+            const sel = document.getElementById('selectVisaoAnalista');
+            if (!ehAdminReal()) {
+                sel.style.display = 'none';
+                return;
+            }
+            sel.style.display = 'inline-block';
+            sel.innerHTML = '<option value="">👁️ Ver como: Minha visão (Admin)</option>' +
+                listaColaboradores.map(c => `<option value="${c.id}">👁️ Analista: ${c.nome}</option>`).join('');
+            sel.value = idSimulacaoAnalista || '';
         }
 
         // -----------------------------------------------------------
@@ -1502,6 +1600,10 @@
                 const fim = isParcial
                     ? `${String(mesC).padStart(2,'0')}/${ano + 1}`
                     : `${String(diaC).padStart(2,'0')}/${String(mesC).padStart(2,'0')}/${ano + 1}`;
+                const inicioConcessivoISO = `${ano + 1}-${String(mesC).padStart(2,'0')}-${String(diaC).padStart(2,'0')}`;
+                const inicioConcessivoBR = isParcial
+                    ? `~${String(mesC).padStart(2,'0')}/${ano + 1}`
+                    : formatarBR(inicioConcessivoISO);
                 const limiteISO = `${ano + 2}-${String(mesC).padStart(2,'0')}-${String(diaC).padStart(2,'0')}`;
                 const limiteBR = isParcial
                     ? `~${String(mesC).padStart(2,'0')}/${ano + 2}`
@@ -1510,6 +1612,8 @@
                 periodos.push({
                     chave: `${ano}/${ano + 1}`,
                     label: `${ano}/${ano + 1} (${inicio} a ${fim}${isParcial ? ' • dia pendente' : ''})`,
+                    inicioConcessivoISO,
+                    inicioConcessivoBR,
                     limiteConcessivoBR: limiteBR,
                     limiteConcessivoISO: limiteISO
                 });
@@ -1519,13 +1623,6 @@
 
         function datasSeSobrepoem(iniA, fimA, iniB, fimB) {
             return iniA <= fimB && fimA >= iniB;
-        }
-
-        function ehAdmin() {
-            if (!usuarioLogado) return false;
-            const email = usuarioLogado.email.toLowerCase();
-            if (SUPER_USERS.includes(email)) return true;
-            return colaboradorAtual && colaboradorAtual.perfil === 'admin';
         }
 
         async function registrarLog(acao, detalhes) {
@@ -1545,8 +1642,8 @@
         document.getElementById('btnLoginGoogle').addEventListener('click', () => {
             signInWithPopup(auth, provider).catch(err => alert("Erro no login: " + err.message));
         });
-        document.getElementById('btnLogout').addEventListener('click', () => signOut(auth));
-        document.getElementById('btnLogoutNegado').addEventListener('click', () => signOut(auth));
+        document.getElementById('btnLogout').addEventListener('click', () => { idSimulacaoAnalista = null; signOut(auth); });
+        document.getElementById('btnLogoutNegado').addEventListener('click', () => { idSimulacaoAnalista = null; signOut(auth); });
 
         let listenersIniciados = false;
 
@@ -1566,7 +1663,9 @@
                 }
             } else {
                 usuarioLogado = null;
+                colaboradorReal = null;
                 colaboradorAtual = null;
+                idSimulacaoAnalista = null;
                 telaLogin.style.display = 'flex';
                 telaAcessoNegado.style.display = 'none';
                 appContent.style.display = 'none';
@@ -1607,18 +1706,41 @@
             if (!usuarioLogado) return;
             loading.style.display = 'none';
             const email = usuarioLogado.email.toLowerCase();
-            colaboradorAtual = listaColaboradores.find(c => c.email.toLowerCase() === email) || null;
+            colaboradorReal = listaColaboradores.find(c => c.email.toLowerCase() === email) || null;
             const isSuper = SUPER_USERS.includes(email);
 
-            if (!colaboradorAtual && !isSuper) {
+            if (!colaboradorReal && !isSuper) {
                 appContent.style.display = 'none';
                 telaAcessoNegado.style.display = 'flex';
                 document.getElementById('emailNegado').textContent = usuarioLogado.email;
                 return;
             }
 
+            // Se estiver simulando um analista, valida se ele ainda existe
+            if (idSimulacaoAnalista) {
+                const simulado = listaColaboradores.find(c => c.id === idSimulacaoAnalista);
+                if (simulado) {
+                    colaboradorAtual = simulado;
+                } else {
+                    idSimulacaoAnalista = null;
+                    colaboradorAtual = colaboradorReal;
+                }
+            } else {
+                colaboradorAtual = colaboradorReal;
+            }
+
             telaAcessoNegado.style.display = 'none';
             appContent.style.display = 'block';
+
+            atualizarSeletorVisaoAnalista();
+
+            const bannerSim = document.getElementById('bannerSimulacao');
+            if (idSimulacaoAnalista && colaboradorAtual) {
+                document.getElementById('nomeAnalistaSimulado').textContent = colaboradorAtual.nome;
+                bannerSim.style.display = 'flex';
+            } else {
+                bannerSim.style.display = 'none';
+            }
 
             const admin = ehAdmin();
             document.getElementById('btnAbaAprovacoes').style.display = admin ? 'flex' : 'none';
@@ -1627,11 +1749,10 @@
             const projsStr = colaboradorAtual ? getProjetosLista(colaboradorAtual).join(', ') : '';
             const eqsStr = colaboradorAtual ? getEquipesLista(colaboradorAtual).join(', ') : '';
 
-            document.getElementById('userRoleBadge').textContent = admin
-                ? (colaboradorAtual ? `Admin • ${projsStr}` : 'Administrador')
-                : `${eqsStr} • ${projsStr}`;
+            document.getElementById('userRoleBadge').textContent = idSimulacaoAnalista
+                ? `Simulando: ${colaboradorAtual.nome}`
+                : (admin ? (colaboradorAtual ? `Admin • ${projsStr}` : 'Administrador') : `${eqsStr} • ${projsStr}`);
 
-            // Admin pode programar para qualquer colaborador cadastrado; analista apenas para si
             const podeProgramar = colaboradorAtual || (admin && listaColaboradores.length > 0);
             document.getElementById('btnAbrirSolicitacao').style.display = podeProgramar ? 'inline-block' : 'none';
         }
@@ -2307,6 +2428,9 @@
             const ini = document.getElementById('feriasInicio').value;
             const fim = document.getElementById('feriasFim').value;
 
+            const periodosColab = gerarPeriodosAquisitivos(colabAlvo.dataContratacao, ehContratacaoParcial(colabAlvo));
+            const periodoObj = periodosColab.find(p => p.chave === periodo);
+
             const existentes = listaSolicitacoes.filter(s =>
                 s.colaboradorId === colabAlvo.id &&
                 s.periodoAquisitivo === periodo &&
@@ -2333,6 +2457,9 @@
                 let msgInicial = ini
                     ? `<span style="color: var(--template-color); font-weight: 600;">📍 Início selecionado (${formatarBR(ini)}). Agora clique na data de término no calendário.</span>`
                     : '<span style="color: var(--text-muted);">Informe a data de início e término para validar as regras.</span>';
+                if (periodoObj) {
+                    msgInicial = `<div style="font-size: 12px; color: var(--text-muted); margin-bottom: 6px;">ℹ️ Direito ao ciclo <strong>${periodo}</strong> liberado a partir de <strong>${periodoObj.inicioConcessivoBR}</strong> (limite concessivo: ${periodoObj.limiteConcessivoBR}).</div>` + msgInicial;
+                }
                 if (ehContratacaoParcial(colabAlvo)) {
                     msgInicial = `<div class="regra-item regra-aviso">⚠️ A data de contratação de ${colabAlvo.nome} está apenas com Mês/Ano (${formatarContratacaoBR(colabAlvo)}). Atualize o dia exato assim que possível.</div>` + msgInicial;
                 }
@@ -2382,6 +2509,18 @@
             // 1. Datas válidas + sobreposição própria
             if (dias <= 0) erros.push("A data de término deve ser igual ou posterior à data de início.");
             if (sobrepoeProprias) erros.push("Este colaborador já possui um período de férias programado nestas datas.");
+
+            // 1b. Regra Legal: Férias só podem ser usufruídas após completar o período aquisitivo (período concessivo)
+            if (dias > 0 && periodoObj) {
+                if (ini < periodoObj.inicioConcessivoISO) {
+                    erros.push(`Regra Legal (Período Concessivo): As férias do ciclo ${periodo} só podem iniciar a partir de ${periodoObj.inicioConcessivoBR} (após completar os 12 meses do período aquisitivo).`);
+                } else {
+                    checks.push(`Data de início respeita o período concessivo do ciclo ${periodo} (liberado a partir de ${periodoObj.inicioConcessivoBR}).`);
+                }
+                if (fim > periodoObj.limiteConcessivoISO) {
+                    avisos.push(`Aviso: A data de término (${formatarBR(fim)}) ultrapassa o limite concessivo (${periodoObj.limiteConcessivoBR}) do ciclo ${periodo}.`);
+                }
+            }
 
             // 2. Regra CLT 2 dias antes de feriado ou DSR (apenas aviso)
             if (dias > 0) {
@@ -2494,6 +2633,11 @@
         // MINHAS PROGRAMAÇÕES
         // -----------------------------------------------------------
         function renderizarMinhasFerias() {
+            const titulo = document.getElementById('tituloMinhasFerias');
+            titulo.textContent = (idSimulacaoAnalista && colaboradorAtual)
+                ? `Programações de Férias — ${colaboradorAtual.nome}`
+                : 'Minhas Programações de Férias';
+
             const tbody = document.getElementById('tbodyMinhasFerias');
             if (!colaboradorAtual) {
                 tbody.innerHTML = '<tr><td colspan="7" class="mensagem-vazia">Nenhum vínculo de colaborador encontrado.</td></tr>';
@@ -2502,7 +2646,7 @@
 
             const minhas = listaSolicitacoes.filter(s => s.colaboradorId === colaboradorAtual.id);
             if (minhas.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" class="mensagem-vazia">Você ainda não possui programações de férias registradas.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" class="mensagem-vazia">Nenhuma programação de férias registrada.</td></tr>';
                 return;
             }
 
@@ -2867,6 +3011,7 @@
                         <td><span class="badge ${c.perfil === 'admin' ? 'badge-pendente' : 'badge-aprovado'}">${c.perfil === 'admin' ? 'Admin' : 'Analista'}</span></td>
                         <td>
                             <div class="acoes-container">
+                                <button class="btn-icone" onclick="simularVisaoAnalista('${c.id}')" title="Ver sistema como este analista">👁️</button>
                                 <button class="btn-icone" onclick="editarColab('${c.id}')" title="Editar">✏️</button>
                                 <button class="btn-icone" onclick="excluirColab('${c.id}')" title="Excluir">🗑️</button>
                             </div>
