@@ -1011,7 +1011,7 @@
                         <div id="textoConflito" style="font-size: 13px;"></div>
                         <label class="checkbox-linha">
                             <input type="checkbox" id="chkCienteConflito">
-                            Estou ciente de que há sobreposição com férias de outro(s) analista(s) e de que esta programação pode ser recusada por esse motivo.
+                            <span id="lblTextoCienteConflito">Estou ciente de que há sobreposição com férias de outro(s) analista(s) e de que esta programação pode ser recusada por esse motivo.</span>
                         </label>
                     </div>
 
@@ -1287,7 +1287,7 @@
             </div>
         </div>
 
-        <div class="rodape-versao">Programação de Férias • /SYSMAP/ferias • v02.02.000</div>
+        <div class="rodape-versao">Programação de Férias • /SYSMAP/ferias • v02.03.000</div>
     </div>
 
     <script type="module">
@@ -1431,6 +1431,18 @@
             if (status === 'confirmado') return 'evento-confirmado';
             if (status === 'aprovado') return 'evento-aprovado';
             return 'evento-pendente';
+        }
+
+        function formatarHtmlCienciaConflito(s) {
+            if (!s || !s.cienteConflito) return '';
+            const criadoPorOutro = s.criadoPor && s.colaboradorEmail && s.criadoPor.toLowerCase() !== s.colaboradorEmail.toLowerCase();
+            const foiAdmin = s.cienteConflitoTipo === 'admin' || (!s.cienteConflitoTipo && criadoPorOutro);
+
+            if (foiAdmin) {
+                const quem = s.cienteConflitoPorNome || s.cienteConflitoPorEmail || s.criadoPor || 'Admin';
+                return `<div style="font-size: 11px; color: var(--edit-color); font-weight: 600; margin-top: 3px;">✔ Ciência dada por Admin (${quem})</div>`;
+            }
+            return `<div style="font-size: 11px; color: var(--import-color); font-weight: 600; margin-top: 3px;">✔ Ciência dada pelo Analista</div>`;
         }
 
         function ehAdminReal() {
@@ -1716,7 +1728,6 @@
                 return;
             }
 
-            // Se estiver simulando um analista, valida se ele ainda existe
             if (idSimulacaoAnalista) {
                 const simulado = listaColaboradores.find(c => c.id === idSimulacaoAnalista);
                 if (simulado) {
@@ -1854,7 +1865,6 @@
             const hoje = new Date();
             hoje.setHours(0, 0, 0, 0);
 
-            // 1. Vencimentos (até 120 dias)
             const vencimentos = coletarAlertasVencimento(120);
             const tbodyVenc = document.getElementById('tbodyAvisosVencimento');
 
@@ -1884,7 +1894,6 @@
                 }).join('');
             }
 
-            // 2. Início de Férias Programadas (Em andamento ou iniciando nos próximos 60 dias)
             const proximas = listaSolicitacoes
                 .filter(s => s.status === 'aprovado' || s.status === 'confirmado')
                 .map(s => {
@@ -1930,7 +1939,6 @@
                 }).join('');
             }
 
-            // Badge na aba Avisos
             const urgentesVenc = vencimentos.filter(v => v.diffDias <= 90).length;
             const proximas15d = proximas.filter(p => p.emAndamento || p.diasParaInicio <= 15).length;
             const totalBadge = urgentesVenc + proximas15d;
@@ -2415,6 +2423,7 @@
             const alertaConf = document.getElementById('alertaConflito');
             const textoConf = document.getElementById('textoConflito');
             const chkCiente = document.getElementById('chkCienteConflito');
+            const lblTextoCiente = document.getElementById('lblTextoCienteConflito');
             const chkAbono = document.getElementById('chkAbonoPecuniario');
             const inputDiasRestantes = document.getElementById('feriasDiasRestantes');
 
@@ -2423,6 +2432,11 @@
                 validacaoAtualOk = false;
                 return;
             }
+
+            const ehAdminProgramandoOutro = ehAdminReal() && colabAlvo.email.toLowerCase() !== usuarioLogado.email.toLowerCase();
+            lblTextoCiente.textContent = ehAdminProgramandoOutro
+                ? `Como Admin, estou ciente da sobreposição com férias de outro(s) analista(s) para ${colabAlvo.nome} (será registrado como ciência de Admin).`
+                : 'Estou ciente de que há sobreposição com férias de outro(s) analista(s) e de que esta programação pode ser recusada por esse motivo.';
 
             const periodo = document.getElementById('feriasPeriodoAquisitivo').value;
             const ini = document.getElementById('feriasInicio').value;
@@ -2598,6 +2612,10 @@
             const eqs = getEquipesLista(colabAlvo);
             const projs = getProjetosLista(colabAlvo);
 
+            const deuCiencia = conflitoAtual.temConflito && document.getElementById('chkCienteConflito').checked;
+            const foiAdminCiencia = ehAdminReal() && colabAlvo.email.toLowerCase() !== usuarioLogado.email.toLowerCase();
+            const nomeAutorCiencia = colaboradorReal ? colaboradorReal.nome : (usuarioLogado.displayName || usuarioLogado.email);
+
             const payload = {
                 colaboradorId: colabAlvo.id,
                 colaboradorNome: colabAlvo.nome,
@@ -2614,7 +2632,10 @@
                 abonoPecuniario: document.getElementById('chkAbonoPecuniario').checked,
                 observacao: document.getElementById('feriasObservacao').value.trim(),
                 status: 'pendente',
-                cienteConflito: conflitoAtual.temConflito ? document.getElementById('chkCienteConflito').checked : false,
+                cienteConflito: deuCiencia,
+                cienteConflitoTipo: deuCiencia ? (foiAdminCiencia ? 'admin' : 'analista') : '',
+                cienteConflitoPorNome: deuCiencia ? nomeAutorCiencia : '',
+                cienteConflitoPorEmail: deuCiencia ? usuarioLogado.email.toLowerCase() : '',
                 criadoEm: new Date().toISOString()
             };
 
@@ -2665,6 +2686,7 @@
                     const cls = conflito.mesmoProjeto ? 'badge-conflito' : 'badge-conflito-geral';
                     const txt = conflito.mesmoProjeto ? '⚠️ Conflito no mesmo projeto' : '⚠️ Conflito com outro analista';
                     detalhesHtml += `<span class="badge ${cls}">${txt}</span>`;
+                    detalhesHtml += formatarHtmlCienciaConflito(s);
                 }
 
                 return `
@@ -2736,7 +2758,7 @@
                     conflitoHtml = `
                         <span class="badge ${cls}">${titulo}</span>
                         <div style="font-size: 11px; margin-top: 4px; color: var(--text-muted);">${nomes}</div>
-                        ${s.cienteConflito ? '<div style="font-size: 11px; color: var(--import-color); margin-top: 2px;">✔ Analista marcou ciência do conflito</div>' : ''}
+                        ${formatarHtmlCienciaConflito(s)}
                     `;
                 }
 
